@@ -10,7 +10,7 @@ CREATE TABLE dialects (
     slug        text NOT NULL UNIQUE,
     name        text NOT NULL,
     region      text,
-    status      text NOT NULL DEFAULT 'pending',  -- 'pending' | 'active' | 'archived'
+    status      text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'active', 'archived')),  -- 'pending' | 'active' | 'archived'
     ai_enabled  boolean NOT NULL DEFAULT false,
     created_at  timestamptz NOT NULL DEFAULT now()
 );
@@ -23,7 +23,7 @@ CREATE TABLE platform_admins (
 CREATE TABLE dialect_admins (
     dialect_id  uuid NOT NULL REFERENCES dialects ON DELETE CASCADE,
     user_id     uuid NOT NULL REFERENCES auth.users,
-    role        text NOT NULL DEFAULT 'beheerder',  -- 'beheerder' | 'moderator'
+    role        text NOT NULL DEFAULT 'beheerder' CHECK (role IN ('beheerder', 'moderator')),  -- 'beheerder' | 'moderator'
     added_at    timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (dialect_id, user_id)
 );
@@ -37,7 +37,7 @@ CREATE TABLE words (
     example_sentence text,
     etymology        text,
     part_of_speech   text,
-    status           text NOT NULL DEFAULT 'active',  -- 'active' | 'deprecated'
+    status           text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'deprecated')),  -- 'active' | 'deprecated'
     search_vector    tsvector,
     created_at       timestamptz NOT NULL DEFAULT now(),
     updated_at       timestamptz NOT NULL DEFAULT now(),
@@ -55,7 +55,7 @@ CREATE TABLE word_submissions (
     original_word    text NOT NULL,
     dutch_meaning    text,
     context_note     text,
-    status           text NOT NULL DEFAULT 'pending', -- 'pending' | 'approved' | 'rejected'
+    status           text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')), -- 'pending' | 'approved' | 'rejected'
     rejection_reason text,
     word_id          uuid REFERENCES words ON DELETE SET NULL,
     created_at       timestamptz NOT NULL DEFAULT now()
@@ -69,7 +69,7 @@ CREATE TABLE translation_requests (
     requester_id      uuid REFERENCES auth.users,     -- NULL bij gemigreerde data
     source_text       text NOT NULL,
     context_note      text,
-    status            text NOT NULL DEFAULT 'pending', -- 'pending' | 'translated' | 'rejected'
+    status            text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'translated', 'rejected')), -- 'pending' | 'translated' | 'rejected'
     translated_text   text,
     translated_by     uuid REFERENCES auth.users,
     translated_at     timestamptz,
