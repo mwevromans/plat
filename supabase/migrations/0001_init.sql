@@ -84,7 +84,7 @@ CREATE INDEX translation_requests_requester_idx      ON translation_requests (re
 
 -- ── Search-vector trigger ('simple': geen NL-stemmer op dialect) ──
 CREATE OR REPLACE FUNCTION update_words_search_vector()
-RETURNS trigger LANGUAGE plpgsql AS $$
+RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
     NEW.search_vector := to_tsvector('simple',
         coalesce(NEW.dialect_word, '')  || ' ' ||
@@ -148,7 +148,8 @@ CREATE POLICY words_admin_all ON words
 
 -- word_submissions: insturen door ingelogde gebruikers; eigen + admin lezen; admin muteren
 CREATE POLICY word_submissions_insert ON word_submissions
-    FOR INSERT TO authenticated WITH CHECK (submitted_by = auth.uid());
+    FOR INSERT TO authenticated
+    WITH CHECK (submitted_by = auth.uid() AND status = 'pending' AND word_id IS NULL);
 CREATE POLICY word_submissions_read ON word_submissions
     FOR SELECT USING (submitted_by = auth.uid() OR is_dialect_admin(dialect_id));
 CREATE POLICY word_submissions_admin_write ON word_submissions
@@ -165,11 +166,20 @@ CREATE POLICY translation_requests_read ON translation_requests
     );
 CREATE POLICY translation_requests_insert ON translation_requests
     FOR INSERT TO authenticated
-    WITH CHECK (requester_id = auth.uid() AND status = 'pending');
+    WITH CHECK (
+        requester_id = auth.uid() AND status = 'pending'
+        AND training_eligible = false AND translated_text IS NULL
+        AND translated_by IS NULL AND translated_at IS NULL
+    );
 CREATE POLICY translation_requests_admin_update ON translation_requests
     FOR UPDATE USING (is_dialect_admin(dialect_id));
 CREATE POLICY translation_requests_admin_delete ON translation_requests
     FOR DELETE USING (is_dialect_admin(dialect_id));
+
+-- dialects: ai_enabled/slug alleen via platform-beheer (service role / SQL editor) wijzigen —
+-- dialect-admins mogen alleen de onderstaande kolommen updaten.
+REVOKE UPDATE ON dialects FROM authenticated;
+GRANT UPDATE (name, region, status) ON dialects TO authenticated;
 
 -- ── Seed: het eerste dialect ────────────────────────────────
 INSERT INTO dialects (slug, name, region, status)

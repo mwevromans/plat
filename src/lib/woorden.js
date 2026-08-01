@@ -21,6 +21,7 @@ export const zoekWoorden = (dialectId, term) =>
     .eq('dialect_id', dialectId)
     .eq('status', 'active')
     .textSearch('search_vector', term, { type: 'websearch', config: 'simple' })
+    .order('dialect_word')
     .limit(50)
 
 /** Eén woord op slug binnen een dialect. */

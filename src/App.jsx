@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { DialectProvider } from './context/DialectContext'
 import Layout from './components/Layout'
@@ -15,6 +15,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/inloggen" element={<Inloggen />} />
           <Route path="/:dialectSlug" element={<DialectProvider />}>
+            <Route index element={<Navigate to="woordenboek" replace />} />
             <Route path="woordenboek" element={<Woordenboek />} />
             <Route path="woord/:woordSlug" element={<Woord />} />
           </Route>
