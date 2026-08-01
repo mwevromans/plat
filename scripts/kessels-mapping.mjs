@@ -1,6 +1,7 @@
 // Pure mapfuncties oud Kessels-schema → nieuw Plat!-schema.
 // Los van het uitvoerende script zodat ze unit-testbaar zijn.
 
+/** Zet een rij uit kessels.words om naar een rij voor de nieuwe words-tabel. */
 export function mapWoord(oud, dialectId) {
   return {
     dialect_id: dialectId,
@@ -15,6 +16,7 @@ export function mapWoord(oud, dialectId) {
   }
 }
 
+/** Zet een rij uit kessels.submissions om naar { tabel, rij } voor word_submissions of translation_requests. */
 export function mapInzending(oud, dialectId) {
   if (oud.submission_type === 'word') {
     return {

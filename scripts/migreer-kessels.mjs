@@ -58,6 +58,7 @@ for (const [tabel, rijen] of Object.entries(perTabel)) {
 }
 
 // 4. Controle-tellingen
-const { count: aantalWoorden } = await nieuw.from('words').select('*', { count: 'exact', head: true })
+const { count: aantalWoorden, error: telFout } = await nieuw.from('words').select('*', { count: 'exact', head: true })
+stopBijFout('controle-telling', telFout)
 console.log(`Controle — woorden in doel-database: ${aantalWoorden}`)
 console.log('Klaar. Controleer de aantallen tegen het oude project.')
