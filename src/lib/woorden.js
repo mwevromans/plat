@@ -1,8 +1,9 @@
 import { supabase } from './supabase'
 
+/** Aantal woorden per pagina bij bladeren. */
 export const PAGINA_GROOTTE = 24
 
-// Bladeren: alfabetisch, gepagineerd (pagina is 0-gebaseerd), met totaaltelling.
+/** Bladeren: alfabetisch, gepagineerd (pagina is 0-gebaseerd), met totaaltelling. */
 export const getWoorden = (dialectId, pagina = 0) =>
   supabase
     .from('words')
@@ -12,8 +13,7 @@ export const getWoorden = (dialectId, pagina = 0) =>
     .order('dialect_word')
     .range(pagina * PAGINA_GROOTTE, (pagina + 1) * PAGINA_GROOTTE - 1)
 
-// Zoeken: full-text op woord + betekenis + voorbeeldzin.
-// type 'websearch' maakt gebruikersinvoer veilig voor to_tsquery.
+/** Zoeken: full-text op woord + betekenis + voorbeeldzin. type 'websearch' maakt gebruikersinvoer veilig voor to_tsquery. */
 export const zoekWoorden = (dialectId, term) =>
   supabase
     .from('words')
@@ -23,6 +23,7 @@ export const zoekWoorden = (dialectId, term) =>
     .textSearch('search_vector', term, { type: 'websearch', config: 'simple' })
     .limit(50)
 
+/** Eén woord op slug binnen een dialect. */
 export const getWoordBySlug = (dialectId, woordSlug) =>
   supabase
     .from('words')
