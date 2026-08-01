@@ -8,7 +8,10 @@ export function AuthProvider({ children }) {
   const [laden, setLaden] = useState(true)
 
   useEffect(() => {
+    let actief = true
+
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!actief) return
       setSession(session)
       setUser(session?.user ?? null)
       setLaden(false)
@@ -19,7 +22,10 @@ export function AuthProvider({ children }) {
       setUser(session?.user ?? null)
     })
 
-    return () => subscription.unsubscribe()
+    return () => {
+      actief = false
+      subscription.unsubscribe()
+    }
   }, [])
 
   async function uitloggen() {
