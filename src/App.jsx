@@ -1,3 +1,25 @@
+import { Routes, Route } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import { DialectProvider } from './context/DialectContext'
+import Layout from './components/Layout'
+import Home from './pages/Home'
+import Inloggen from './pages/Inloggen'
+import Woordenboek from './pages/Woordenboek'
+import Woord from './pages/Woord'
+
 export default function App() {
-  return <h1 className="p-4 text-2xl font-bold">Plat!</h1>
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/inloggen" element={<Inloggen />} />
+          <Route path="/:dialectSlug" element={<DialectProvider />}>
+            <Route path="woordenboek" element={<Woordenboek />} />
+            <Route path="woord/:woordSlug" element={<Woord />} />
+          </Route>
+        </Route>
+      </Routes>
+    </AuthProvider>
+  )
 }

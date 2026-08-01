@@ -1,0 +1,34 @@
+import { useEffect, useState } from 'react'
+import { Outlet, useParams, Link } from 'react-router-dom'
+import { DialectContext } from './useDialect'
+import { getDialectBySlug } from '../lib/dialecten'
+import Laden from '../components/Laden'
+
+export function DialectProvider() {
+  const { dialectSlug } = useParams()
+  const [dialect, setDialect] = useState(null)
+  const [geladenSlug, setGeladenSlug] = useState(null)
+
+  useEffect(() => {
+    getDialectBySlug(dialectSlug).then(({ data }) => {
+      setDialect(data ?? null)
+      setGeladenSlug(dialectSlug)
+    })
+  }, [dialectSlug])
+
+  if (geladenSlug !== dialectSlug) return <Laden />
+  if (!dialect) {
+    return (
+      <div className="p-4">
+        <p>Dit dialect bestaat niet (meer).</p>
+        <Link to="/" className="underline">Terug naar het overzicht</Link>
+      </div>
+    )
+  }
+
+  return (
+    <DialectContext.Provider value={{ dialect }}>
+      <Outlet />
+    </DialectContext.Provider>
+  )
+}
