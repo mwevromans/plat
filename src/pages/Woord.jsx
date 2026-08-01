@@ -10,7 +10,12 @@ export default function Woord() {
   const [woord, setWoord] = useState(undefined) // undefined = laden, null = niet gevonden
 
   useEffect(() => {
-    getWoordBySlug(dialect.id, woordSlug).then(({ data }) => setWoord(data ?? null))
+    let actief = true
+    getWoordBySlug(dialect.id, woordSlug).then(({ data }) => {
+      if (!actief) return
+      setWoord(data ?? null)
+    })
+    return () => { actief = false }
   }, [dialect.id, woordSlug])
 
   if (woord === undefined) return <Laden />

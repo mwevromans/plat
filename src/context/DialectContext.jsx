@@ -10,10 +10,15 @@ export function DialectProvider() {
   const [geladenSlug, setGeladenSlug] = useState(null)
 
   useEffect(() => {
+    let actief = true
+
     getDialectBySlug(dialectSlug).then(({ data }) => {
+      if (!actief) return
       setDialect(data ?? null)
       setGeladenSlug(dialectSlug)
     })
+
+    return () => { actief = false }
   }, [dialectSlug])
 
   if (geladenSlug !== dialectSlug) return <Laden />

@@ -13,17 +13,23 @@ export default function Woordenboek() {
 
   // Zoeken (debounced) of bladeren, afhankelijk van of er een zoekterm staat.
   useEffect(() => {
+    let actief = true
     const timer = setTimeout(async () => {
       if (zoekterm.trim()) {
         const { data } = await zoekWoorden(dialect.id, zoekterm.trim())
+        if (!actief) return
         setWoorden(data ?? [])
       } else {
         const { data, count } = await getWoorden(dialect.id, pagina)
+        if (!actief) return
         setWoorden(data ?? [])
         setTotaal(count ?? 0)
       }
     }, 250)
-    return () => clearTimeout(timer)
+    return () => {
+      actief = false
+      clearTimeout(timer)
+    }
   }, [dialect.id, zoekterm, pagina])
 
   const laatstePagina = Math.max(0, Math.ceil(totaal / PAGINA_GROOTTE) - 1)
