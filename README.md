@@ -33,8 +33,8 @@ Voor e-mailnotificaties (fase 2+):
 - `RESEND_API_KEY` — API-sleutel voor Resend
 - `SUPABASE_URL` — Supabase project URL
 - `SUPABASE_SERVICE_ROLE_KEY` — Service role key voor server-side API-calls
-- `MAIL_VAN` (optioneel) — e-mailafzenderadres (standaard: no-reply@resend.dev)
-- `SITE_URL` (optioneel) — sitewortels voor links in e-mails (standaard: PUBLIC_URL env)
+- `MAIL_VAN` (optioneel) — e-mailafzender (standaard: `Plat! <onboarding@resend.dev>`)
+- `SITE_URL` (optioneel) — basis-URL voor links in e-mails (standaard: `https://plat-navy.vercel.app`)
 
 ## Scripts
 
