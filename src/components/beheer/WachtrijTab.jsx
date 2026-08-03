@@ -52,7 +52,7 @@ export default function WachtrijTab({ dialectId }) {
       setFouten((f) => ({ ...f, [aanvraag.id]: fout }))
       return
     }
-    zetConcept(aanvraag.id, { tekst: draft })
+    zetConcept(aanvraag.id, { tekst: draft, leermateriaal: false })
     setAiInfo((info) => ({ ...info, [aanvraag.id]: { model, kostenUsd } }))
   }
 
@@ -117,7 +117,7 @@ export default function WachtrijTab({ dialectId }) {
             />
             {dialect.ai_enabled && (
               <button
-                disabled={aiBezig === a.id}
+                disabled={aiBezig === a.id || bezig === a.id}
                 onClick={() => aiConcept(a)}
                 className="mt-2 rounded border px-3 py-1 text-sm disabled:opacity-50"
               >
@@ -140,14 +140,14 @@ export default function WachtrijTab({ dialectId }) {
             </label>
             <div className="mt-2 flex gap-2">
               <button
-                disabled={bezig === a.id}
+                disabled={bezig === a.id || aiBezig === a.id}
                 onClick={() => vertalen(a)}
                 className="rounded bg-emerald-700 px-3 py-1 text-sm font-semibold text-white disabled:opacity-50"
               >
                 Vertalen
               </button>
               <button
-                disabled={bezig === a.id}
+                disabled={bezig === a.id || aiBezig === a.id}
                 onClick={() => afwijzen(a)}
                 className="rounded border px-3 py-1 text-sm disabled:opacity-50"
               >

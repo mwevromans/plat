@@ -21,10 +21,11 @@ export default async function handler(req, res) {
   if (userFout || !userData?.user) return res.status(401).json({ fout: 'ongeldige sessie' })
   const userId = userData.user.id
 
-  const { data: aanvraag } = await supabase
+  const { data: aanvraag, error: aanvraagFout } = await supabase
     .from('translation_requests')
     .select('id, dialect_id, source_text, context_note, status, dialects(name, ai_enabled)')
     .eq('id', aanvraagId).single()
+  if (aanvraagFout && aanvraagFout.code !== 'PGRST116') return res.status(500).json({ fout: 'databasefout' })
   if (!aanvraag) return res.status(404).json({ fout: 'aanvraag niet gevonden' })
   if (aanvraag.status !== 'pending') return res.status(409).json({ fout: 'aanvraag is al afgehandeld' })
   if (!aanvraag.dialects.ai_enabled) return res.status(403).json({ fout: 'AI staat uit voor dit dialect' })
@@ -70,10 +71,11 @@ export default async function handler(req, res) {
       const anthropic = new Anthropic()
       const antwoord = await anthropic.messages.create({
         model,
-        max_tokens: 2048,
+        max_tokens: 4096,
         messages: [{ role: 'user', content: prompt }],
       })
       if (antwoord.stop_reason === 'refusal') throw new Error('model weigerde de aanvraag')
+      if (antwoord.stop_reason === 'max_tokens') throw new Error('antwoord afgekapt (max_tokens) — probeer opnieuw')
       draft = antwoord.content.filter((b) => b.type === 'text').map((b) => b.text).join('').trim()
       tokensIn = antwoord.usage.input_tokens
       tokensOut = antwoord.usage.output_tokens
@@ -84,7 +86,7 @@ export default async function handler(req, res) {
       const antwoord = await fetch(`${process.env.AI_ENDPOINT_URL.replace(/\/$/, '')}/v1/chat/completions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: 2048 }),
+        body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: 4096 }),
       })
       if (!antwoord.ok) throw new Error(`endpoint gaf ${antwoord.status}`)
       const json = await antwoord.json()
@@ -96,16 +98,17 @@ export default async function handler(req, res) {
     }
     if (!draft) throw new Error('leeg antwoord van model')
   } catch (e) {
-    await supabase.from('ai_calls').insert({
+    const { error: callFout } = await supabase.from('ai_calls').insert({
       dialect_id: aanvraag.dialect_id, request_id: aanvraag.id, called_by: userId,
       provider: provider ?? 'onbekend', model: model ?? 'onbekend',
       duration_ms: Date.now() - start, ok: false, error_text: String(e.message ?? e),
     })
+    if (callFout) console.error('[ai-draft] opslaan mislukt', callFout)
     return res.status(502).json({ fout: `AI-aanroep mislukt: ${e.message ?? e}` })
   }
 
   const kosten = berekenKosten(model, tokensIn, tokensOut)
-  await Promise.all([
+  const [draftRes, callRes] = await Promise.all([
     supabase.from('ai_drafts').upsert({
       request_id: aanvraag.id, dialect_id: aanvraag.dialect_id, draft,
       meta: { provider, model, tokens_in: tokensIn, tokens_out: tokensOut, cost_usd: kosten },
@@ -116,6 +119,7 @@ export default async function handler(req, res) {
       cost_usd: kosten, duration_ms: Date.now() - start, ok: true,
     }),
   ])
+  if (draftRes.error || callRes.error) console.error('[ai-draft] opslaan mislukt', draftRes.error, callRes.error)
 
   return res.status(200).json({ draft, model, provider, tokensIn, tokensOut, kostenUsd: kosten })
 }
