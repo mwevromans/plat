@@ -32,6 +32,9 @@ export default function Home() {
           </li>
         ))}
       </ul>
+      <Link to="/dialect-aanvragen" className="mt-4 inline-block underline">
+        Staat jouw dialect er niet bij? Vraag het aan →
+      </Link>
     </div>
   )
 }
