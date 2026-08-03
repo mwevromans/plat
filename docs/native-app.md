@@ -17,7 +17,7 @@
 | Capacitor | core/cli/android/ios `8.5.x`, `@capacitor/app` `8.1.x` |
 
 De native projecten (`android/`, `ios/`) staan in de repo. Gegenereerde
-build-artefacten en de gekopieerde web-assets (`*/public`) zijn ge-`.gitignore`-d
+build-artefacten en de gekopieerde web-assets (`**/public`) zijn ge-`.gitignore`-d
 (zowel via de root-`.gitignore` als de `.gitignore`-bestanden die `cap add` zelf
 in `android/` en `ios/` heeft aangemaakt) en worden opnieuw aangemaakt door
 `cap sync`.
@@ -80,8 +80,19 @@ handmatig toegevoegd aan beide gegenereerde projecten:
   `CFBundleURLSchemes = ["nl.vroompies.plat"]`.
 
 ⚠️ Wijzigt de bundle-id/scheme later (bijv. bij de B5.3-cutover), dan moeten
-deze twee plekken mee-veranderen — een `cap add`/`cap sync` doet dat niet
-voor je.
+al deze plekken mee-veranderen — een `cap add`/`cap sync` doet dat niet voor
+je:
+- **Android** — `android/app/src/main/AndroidManifest.xml`: de tweede
+  `intent-filter` (`android:scheme`/`android:host`, zie boven).
+- **Android** — `android/app/build.gradle`: `applicationId` én `namespace`.
+- **Android** — `android/app/src/main/res/values/strings.xml`:
+  `custom_url_scheme`.
+- **iOS** — `ios/App/App/Info.plist`: `CFBundleURLTypes` /
+  `CFBundleURLSchemes` (zie boven).
+- **Beide** — `capacitor.config.json`: `appId`.
+- **Beide** — `src/lib/native.js`: het scheme in `authRedirect` (`'nl.vroompies.plat'`).
+- **Supabase** — de redirect-allowlist van zowel het prod- als het
+  test-project (zie hieronder): oude scheme verwijderen, nieuwe toevoegen.
 
 ### Supabase-configuratie (al geregeld)
 

@@ -45,7 +45,8 @@ async function verwerkDeepLink(url, navigate) {
   // Alleen onze auth-callback verwerken; andere deep links negeren.
   if (parsed.host !== AUTH_CALLBACK_HOST) return
 
-  const next = parsed.searchParams.get('next') || '/'
+  const rawNext = parsed.searchParams.get('next') || '/'
+  const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/'
   const code = parsed.searchParams.get('code')
   if (!code) return
 
