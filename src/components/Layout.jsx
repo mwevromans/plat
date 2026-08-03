@@ -10,7 +10,10 @@ export default function Layout() {
         <nav className="mx-auto flex max-w-3xl items-center justify-between p-3">
           <Link to="/" className="text-lg font-bold">Plat!</Link>
           {user ? (
-            <button onClick={uitloggen} className="text-sm underline">Uitloggen</button>
+            <div className="flex items-center gap-3">
+              <Link to="/mijn-aanvragen" className="text-sm underline">Mijn aanvragen</Link>
+              <button onClick={uitloggen} className="text-sm underline">Uitloggen</button>
+            </div>
           ) : (
             <Link to="/inloggen" className="text-sm underline">Inloggen</Link>
           )}
