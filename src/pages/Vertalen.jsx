@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { useDialect } from '../context/useDialect'
 import { maakAanvraag } from '../lib/aanvragen'
+import { stuurNotificatie } from '../lib/notificaties'
 import Laden from '../components/Laden'
 
 export default function Vertalen() {
@@ -16,13 +17,14 @@ export default function Vertalen() {
   async function versturen(e) {
     e.preventDefault()
     setStatus('bezig')
-    const { error } = await maakAanvraag({
+    const { data: nieuweAanvraag, error } = await maakAanvraag({
       dialectId: dialect.id,
       requesterId: user.id,
       sourceText: sourceText.trim(),
       contextNote: contextNote.trim() || null,
       isPublic,
     })
+    if (!error) stuurNotificatie('nieuwe_aanvraag', nieuweAanvraag.id)
     setStatus(error ? 'fout' : 'verstuurd')
   }
 

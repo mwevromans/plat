@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/useAuth'
 import { getWachtrij, vertaalAanvraag, wijsAanvraagAf } from '../../lib/beheer'
+import { stuurNotificatie } from '../../lib/notificaties'
 import Laden from '../Laden'
 
 /** Wachtrij-tab: openstaande vertaalaanvragen vertalen of afwijzen. */
@@ -37,11 +38,12 @@ export default function WachtrijTab({ dialectId }) {
     const concept = conceptVoor(aanvraag.id)
     if (!concept.tekst.trim()) return
     setBezig(aanvraag.id)
-    await vertaalAanvraag(aanvraag.id, {
+    const { error } = await vertaalAanvraag(aanvraag.id, {
       translatedText: concept.tekst.trim(),
       translatedBy: user.id,
       trainingEligible: concept.leermateriaal,
     })
+    if (!error) stuurNotificatie('aanvraag_vertaald', aanvraag.id)
     setBezig(null)
     await laadWachtrij()
   }
@@ -50,7 +52,8 @@ export default function WachtrijTab({ dialectId }) {
     const reden = window.prompt('Reden voor afwijzing?')
     if (reden === null) return
     setBezig(aanvraag.id)
-    await wijsAanvraagAf(aanvraag.id, reden)
+    const { error } = await wijsAanvraagAf(aanvraag.id, reden)
+    if (!error) stuurNotificatie('aanvraag_afgewezen', aanvraag.id)
     setBezig(null)
     await laadWachtrij()
   }
