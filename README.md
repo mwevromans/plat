@@ -1,15 +1,23 @@
 # Plat!
 
 Woordenboek en vertaalapp voor dialecten — te beginnen met het Kessels.
-Iedereen kan woorden opzoeken; ingelogde gebruikers kunnen straks zinnen
-laten vertalen door de beheerder van het dialect.
+
+## Functies
+
+- **Woordenboek**: Dialectwoorden opzoeken (iedereen)
+- **Vertalingen aanvragen**: Zinnen indienen voor vertaling; beheerder vertaalt via beheerscherm met vertalingswachtrij
+- **Mijn aanvragen**: Ingelogde gebruikers zien status van hun verzoeken en klare vertalingen
+- **Publieke vertalingsgeschiedenis**: Voltooide vertalingen zijn zichtbaar voor iedereen
+- **Woorden insturen**: Gebruikers sturen woorden in; beheerder keurt goed en voegt toe aan woordenboek
+- **Beheerscherm**: Beheerders beheren vertalingswachtrij, keuren woorden goed, configureren dialect
+- **E-mailnotificaties**: Meldingen via Resend (env: `RESEND_API_KEY`)
 
 Spec: `docs/superpowers/specs/2026-08-01-plat-dialect-app-design.md`
 
 ## Tech stack
 
 React 19 + Vite + Tailwind v4 · Supabase (Postgres, RLS, magic-link auth) ·
-Vercel · Capacitor (iOS/Android, fase 5)
+Vercel (email via Resend) · Capacitor (iOS/Android, fase 5)
 
 ## Lokaal ontwikkelen
 
@@ -18,6 +26,15 @@ Vercel · Capacitor (iOS/Android, fase 5)
 3. `npm run dev`
 
 Database-migraties: zie `supabase/README.md`.
+
+## Vercel omgevingsvariabelen
+
+Voor e-mailnotificaties (fase 2+):
+- `RESEND_API_KEY` — API-sleutel voor Resend
+- `SUPABASE_URL` — Supabase project URL
+- `SUPABASE_SERVICE_ROLE_KEY` — Service role key voor server-side API-calls
+- `MAIL_VAN` (optioneel) — e-mailafzenderadres (standaard: no-reply@resend.dev)
+- `SITE_URL` (optioneel) — sitewortels voor links in e-mails (standaard: PUBLIC_URL env)
 
 ## Scripts
 

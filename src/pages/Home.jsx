@@ -16,6 +16,9 @@ export default function Home() {
     <div>
       <h1 className="text-2xl font-bold">Plat!</h1>
       <p className="mt-2">Woordenboek en vertalingen voor jouw dialect.</p>
+      <div className="mt-4 rounded bg-blue-50 p-3 text-sm text-gray-700">
+        <p>Zoek dialectwoorden op in het woordenboek. Dien zinnen in voor vertaling door de beheerder van het dialect, bekijk de vertaalgeschiedenis, en stuur zelf woorden in voor het woordenboek.</p>
+      </div>
       <ul className="mt-4 space-y-2">
         {dialecten.map((d) => (
           <li key={d.id}>
