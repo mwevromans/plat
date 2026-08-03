@@ -22,7 +22,7 @@ Mark gaf opdracht om fases 2–5 zelfstandig door te bouwen ("go for it"), met d
 ## Fase 3 — AI-testmodus
 
 - **B3.1** Aparte tabellen `ai_drafts` (concept per aanvraag, admin-only RLS) en `ai_calls` (kostenlog) in migratie 0002. Motivering: kolom-level geheimhouding op translation_requests is fragiel; een aparte tabel maakt de RLS-grens hard (spec §4 noemde een kolom; dit is een bewuste verbetering).
-- **B3.2** Provider-abstractie server-side in `api/ai-draft.js`: `ANTHROPIC_API_KEY` aanwezig → Claude API; anders `AI_ENDPOINT_URL` (OpenAI-compatible, bijv. lokale Ollama) → die; geen van beide → nette foutmelding in het beheerscherm. Model via env `AI_MODEL` (default `claude-sonnet-4-5`).
+- **B3.2** Provider-abstractie server-side in `api/ai-draft.js`: `ANTHROPIC_API_KEY` aanwezig → Claude API; anders `AI_ENDPOINT_URL` (OpenAI-compatible, bijv. lokale Ollama) → die; geen van beide → nette foutmelding in het beheerscherm. Model via env `AI_MODEL` (default `claude-opus-5` conform actuele API-richtlijn; kosten per aanroep gelogd zodat Mark bewust kan af- of opschalen — prijstabel in code voor opus-5/sonnet-5/haiku-4.5).
 - **B3.3** Promptopbouw per spec §6: relevante woordenboek-items (full-text match op brontekst) + max 20 recente goedgekeurde vertaalparen als few-shot + brontekst/context. Aantal via env configureerbaar.
 - **B3.4** Autorisatie van het endpoint: de client stuurt zijn Supabase-JWT mee; de function verifieert met de service role dat de gebruiker beheerder is van het dialect van de aanvraag én dat `ai_enabled` aan staat. GEBRUIKERSACTIE: `ANTHROPIC_API_KEY` in Vercel zetten en `ai_enabled` aanzetten voor Kessels (kan ik doen op verzoek).
 - **B3.5** Zonder API-key is de flow wel end-to-end testbaar: de knop verschijnt (bij ai_enabled) en toont de serverfout netjes.
@@ -47,3 +47,6 @@ Mark gaf opdracht om fases 2–5 zelfstandig door te bouwen ("go for it"), met d
 ## Aanvullingen tijdens de sprint
 
 - **B2.10** (uit eindreview fase 2) Notificatie-endpoint vereist een Supabase-JWT: `nieuwe_aanvraag` alleen door de aanvrager zelf, `aanvraag_vertaald`/`aanvraag_afgewezen` alleen door dialect-/platform-admins. Motivering: anonieme replay/spam-vector (publieke historie lekt aanvraag-ids) gedicht zonder rate-limiting-infrastructuur.
+
+- **B3.6** AI-draft endpoint handelt `stop_reason: "refusal"` expliciet af (nieuw gedrag Claude 5-modellen) en gebruikt geen temperature (verwijderd op Opus 5). Thinking blijft op standaard (adaptief).
+- **B3.7** `ai_enabled` gaat alleen op het TEST-project aan; prod blijft uit tot `ANTHROPIC_API_KEY` in Vercel staat (anders ziet Ellen een knop die altijd een foutmelding geeft). GEBRUIKERSACTIE: key zetten, dan zet ik prod aan.
