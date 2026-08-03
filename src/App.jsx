@@ -9,6 +9,8 @@ import Woord from './pages/Woord'
 import Vertalen from './pages/Vertalen'
 import Vertalingen from './pages/Vertalingen'
 import MijnAanvragen from './pages/MijnAanvragen'
+import Beheer from './pages/Beheer'
+import Insturen from './pages/Insturen'
 
 export default function App() {
   return (
@@ -24,6 +26,8 @@ export default function App() {
             <Route path="vertalingen" element={<Vertalingen />} />
             <Route path="woord/:woordSlug" element={<Woord />} />
             <Route path="vertalen" element={<Vertalen />} />
+            <Route path="insturen" element={<Insturen />} />
+            <Route path="beheer" element={<Beheer />} />
           </Route>
         </Route>
       </Routes>

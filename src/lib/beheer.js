@@ -1,0 +1,124 @@
+import { supabase } from './supabase'
+import { slugify } from './slugify'
+import { PAGINA_GROOTTE } from './woorden'
+
+/** Openstaande vertaalaanvragen van een dialect, oudste eerst. */
+export const getWachtrij = (dialectId) =>
+  supabase
+    .from('translation_requests')
+    .select('*')
+    .eq('dialect_id', dialectId)
+    .eq('status', 'pending')
+    .order('created_at', { ascending: true })
+
+/** Rondt een vertaalaanvraag af: status 'translated' + vertaling. */
+export const vertaalAanvraag = (id, { translatedText, translatedBy, trainingEligible }) =>
+  supabase
+    .from('translation_requests')
+    .update({
+      status: 'translated',
+      translated_text: translatedText,
+      translated_by: translatedBy,
+      translated_at: new Date().toISOString(),
+      training_eligible: trainingEligible,
+    })
+    .eq('id', id)
+
+/** Wijst een vertaalaanvraag af met reden. */
+export const wijsAanvraagAf = (id, reden) =>
+  supabase
+    .from('translation_requests')
+    .update({ status: 'rejected', rejection_reason: reden })
+    .eq('id', id)
+
+/** Openstaande woordinzendingen van een dialect, oudste eerst. */
+export const getInzendingen = (dialectId) =>
+  supabase
+    .from('word_submissions')
+    .select('*')
+    .eq('dialect_id', dialectId)
+    .eq('status', 'pending')
+    .order('created_at', { ascending: true })
+
+/**
+ * Keurt een inzending goed: maakt eerst het woord aan, en werkt pas bij succes
+ * de inzending bij (status 'approved' + word_id). Bij een unieke-constraint-fout
+ * op het woord blijft de inzending ongewijzigd en komt de fout terug voor de UI.
+ */
+export async function keurInzendingGoed(inzending, { dialectWord, dutchMeaning, exampleSentence, partOfSpeech }) {
+  const { data: woord, error: woordError } = await supabase
+    .from('words')
+    .insert({
+      dialect_id: inzending.dialect_id,
+      slug: slugify(dialectWord),
+      dialect_word: dialectWord,
+      dutch_meaning: dutchMeaning,
+      example_sentence: exampleSentence,
+      part_of_speech: partOfSpeech,
+    })
+    .select()
+    .single()
+
+  if (woordError) return { error: woordError }
+
+  const { error } = await supabase
+    .from('word_submissions')
+    .update({ status: 'approved', word_id: woord.id })
+    .eq('id', inzending.id)
+
+  return { data: woord, error }
+}
+
+/** Wijst een woordinzending af met reden. */
+export const wijsInzendingAf = (id, reden) =>
+  supabase
+    .from('word_submissions')
+    .update({ status: 'rejected', rejection_reason: reden })
+    .eq('id', id)
+
+/** Maakt een nieuw woord aan (slug wordt afgeleid van dialect_word). */
+export const maakWoord = (dialectId, { dialectWord, dutchMeaning, exampleSentence, partOfSpeech }) =>
+  supabase
+    .from('words')
+    .insert({
+      dialect_id: dialectId,
+      slug: slugify(dialectWord),
+      dialect_word: dialectWord,
+      dutch_meaning: dutchMeaning,
+      example_sentence: exampleSentence,
+      part_of_speech: partOfSpeech,
+    })
+    .select()
+    .single()
+
+/** Werkt een bestaand woord bij (bv. tekstvelden of status active/deprecated). */
+export const updateWoord = (id, velden) =>
+  supabase
+    .from('words')
+    .update(velden)
+    .eq('id', id)
+    .select()
+    .single()
+
+/** Alle woorden van een dialect voor beheer, inclusief deprecated, gepagineerd. */
+export const getAlleWoorden = (dialectId, pagina = 0) =>
+  supabase
+    .from('words')
+    .select('*', { count: 'exact' })
+    .eq('dialect_id', dialectId)
+    .order('dialect_word')
+    .range(pagina * PAGINA_GROOTTE, (pagina + 1) * PAGINA_GROOTTE - 1)
+
+/** Nieuwe woordinzending; enkel de kolommen die RLS toestaat (status blijft default pending). */
+export const maakInzending = ({ dialectId, submittedBy, originalWord, dutchMeaning, contextNote }) =>
+  supabase
+    .from('word_submissions')
+    .insert({
+      dialect_id: dialectId,
+      submitted_by: submittedBy,
+      original_word: originalWord,
+      dutch_meaning: dutchMeaning,
+      context_note: contextNote,
+    })
+    .select()
+    .single()
