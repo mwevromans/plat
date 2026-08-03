@@ -1,0 +1,68 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, act, waitFor, cleanup } from '@testing-library/react'
+import { AuthProvider } from './AuthContext'
+import { useAuth } from './useAuth'
+
+const { resolvers, authChangeCallback } = vi.hoisted(() => ({
+  resolvers: {},
+  authChangeCallback: { huidige: null },
+}))
+
+vi.mock('../lib/supabase', () => ({
+  supabase: {
+    auth: {
+      getSession: vi.fn(),
+      onAuthStateChange: vi.fn((callback) => {
+        authChangeCallback.huidige = callback
+        return { data: { subscription: { unsubscribe: vi.fn() } } }
+      }),
+    },
+  },
+}))
+
+vi.mock('../lib/rechten', () => ({
+  getBeheerrechten: vi.fn(
+    (userId) => new Promise((resolve) => { resolvers[userId] = resolve })
+  ),
+}))
+
+import { supabase } from '../lib/supabase'
+
+function Probe() {
+  const { isBeheerderVan } = useAuth()
+  return <p>{isBeheerderVan('dialect-a') ? 'beheerder' : 'geen-beheerder'}</p>
+}
+
+describe('AuthProvider - stale-rechten-guard bij uitloggen', () => {
+  beforeEach(() => {
+    for (const key of Object.keys(resolvers)) delete resolvers[key]
+    supabase.auth.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'user-a' } } },
+    })
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  it('negeert een laat binnenkomende rechten-response van een gebruiker die al is uitgelogd', async () => {
+    render(<AuthProvider><Probe /></AuthProvider>)
+
+    // rechten-laad voor user-a is gestart, maar nog niet binnen
+    await waitFor(() => expect(resolvers['user-a']).toBeTruthy())
+
+    // gebruiker logt uit vóórdat de rechten van user-a binnenkomen
+    act(() => {
+      authChangeCallback.huidige('SIGNED_OUT', null)
+    })
+
+    expect(await screen.findByText('geen-beheerder')).toBeTruthy()
+
+    // de trage response voor user-a komt nu pas binnen: moet genegeerd worden
+    await act(async () => {
+      resolvers['user-a']({ beheerderVan: ['dialect-a'], isPlatformAdmin: false })
+    })
+
+    expect(screen.getByText('geen-beheerder')).toBeTruthy()
+  })
+})

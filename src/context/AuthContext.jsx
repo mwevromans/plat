@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AuthContext } from './useAuth'
 import { supabase } from '../lib/supabase'
 import { getBeheerrechten } from '../lib/rechten'
@@ -9,18 +9,22 @@ export function AuthProvider({ children }) {
   const [laden, setLaden] = useState(true)
   const [beheerderVan, setBeheerderVan] = useState([])
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false)
+  const huidigeGebruikerId = useRef(null)
 
   useEffect(() => {
     let actief = true
 
     function laadRechten(huidigeUser) {
-      if (!huidigeUser) {
+      const gebruikerId = huidigeUser?.id ?? null
+      huidigeGebruikerId.current = gebruikerId
+
+      if (!gebruikerId) {
         setBeheerderVan([])
         setIsPlatformAdmin(false)
         return
       }
-      getBeheerrechten(huidigeUser.id).then((rechten) => {
-        if (!actief) return
+      getBeheerrechten(gebruikerId).then((rechten) => {
+        if (!actief || huidigeGebruikerId.current !== gebruikerId) return
         setBeheerderVan(rechten.beheerderVan)
         setIsPlatformAdmin(rechten.isPlatformAdmin)
       })
