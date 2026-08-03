@@ -3,3 +3,8 @@ dist/
 .env
 .env.local
 .vercel
+
+# Native build-artefacten (Capacitor — komen na `npx cap add`, zie Task 2)
+android/app/build/
+ios/App/Pods/
+*/public/

@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { DialectProvider } from './context/DialectContext'
 import Layout from './components/Layout'
+import DeepLinkHandler from './components/DeepLinkHandler'
 import Home from './pages/Home'
 import Inloggen from './pages/Inloggen'
 import Woordenboek from './pages/Woordenboek'
@@ -17,6 +18,7 @@ import Platform from './pages/Platform'
 export default function App() {
   return (
     <AuthProvider>
+      <DeepLinkHandler />
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />

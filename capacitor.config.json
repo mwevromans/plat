@@ -1,0 +1,8 @@
+{
+  "appId": "nl.vroompies.plat",
+  "appName": "Plat!",
+  "webDir": "dist",
+  "includePlugins": [
+    "@capacitor/app"
+  ]
+}

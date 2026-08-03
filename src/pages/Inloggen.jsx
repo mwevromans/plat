@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { normaliseerEmail } from '../lib/email'
+import { authRedirect } from '../lib/native'
 
 export default function Inloggen() {
   const [email, setEmail] = useState('')
@@ -11,7 +12,7 @@ export default function Inloggen() {
     setStatus('bezig')
     const { error } = await supabase.auth.signInWithOtp({
       email: normaliseerEmail(email),
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: authRedirect() },
     })
     setStatus(error ? 'fout' : 'verstuurd')
   }
