@@ -11,6 +11,7 @@ Woordenboek en vertaalapp voor dialecten — te beginnen met het Kessels.
 - **Woorden insturen**: Gebruikers sturen woorden in; beheerder keurt goed en voegt toe aan woordenboek
 - **Beheerscherm**: Beheerders beheren vertalingswachtrij, keuren woorden goed, configureren dialect
 - **E-mailnotificaties**: Meldingen via Resend (env: `RESEND_API_KEY`)
+- **AI-testmodus**: Beheerders kunnen AI-conceptvertalingen genereren (Claude of OpenAI-compatible); kosten per aanroep gelogd; per dialect aan/uit via `dialects.ai_enabled`; concept alleen voor beheerders zichtbaar
 
 Spec: `docs/superpowers/specs/2026-08-01-plat-dialect-app-design.md`
 
@@ -29,12 +30,20 @@ Database-migraties: zie `supabase/README.md`.
 
 ## Vercel omgevingsvariabelen
 
-Voor e-mailnotificaties (fase 2+):
+**E-mailnotificaties (fase 2+):**
 - `RESEND_API_KEY` — API-sleutel voor Resend
 - `SUPABASE_URL` — Supabase project URL
 - `SUPABASE_SERVICE_ROLE_KEY` — Service role key voor server-side API-calls
 - `MAIL_VAN` (optioneel) — e-mailafzender (standaard: `Plat! <onboarding@resend.dev>`)
 - `SITE_URL` (optioneel) — basis-URL voor links in e-mails (standaard: `https://plat-navy.vercel.app`)
+
+**AI-testmodus (fase 3+):**
+- `ANTHROPIC_API_KEY` — Activeert Claude als AI-provider; model is `AI_MODEL` (standaard: `claude-opus-5`)
+- `AI_ENDPOINT_URL` — OpenAI-compatible endpoint (bijv. lokale Ollama); verplicht met `AI_MODEL` als `ANTHROPIC_API_KEY` niet ingesteld
+- `AI_MODEL` — Model-ID voor AI-provider (standaard: `claude-opus-5`; verplicht bij `AI_ENDPOINT_URL`)
+- `AI_MAX_VOORBEELDEN` — Maximum aantal voorbeelden voor prompt-context (standaard: 20)
+
+AI per dialect wordt beheerd via de kolom `dialects.ai_enabled` (platformbeheer/SQL). Conceptvertalingen zijn alleen zichtbaar voor dialect- en platformbeheerders.
 
 ## Scripts
 
