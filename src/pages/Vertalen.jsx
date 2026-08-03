@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { useDialect } from '../context/useDialect'
 import { maakAanvraag } from '../lib/aanvragen'
+import Laden from '../components/Laden'
 
 export default function Vertalen() {
-  const { user } = useAuth()
+  const { user, laden } = useAuth()
   const { dialect } = useDialect()
   const [sourceText, setSourceText] = useState('')
   const [contextNote, setContextNote] = useState('')
@@ -24,6 +25,8 @@ export default function Vertalen() {
     })
     setStatus(error ? 'fout' : 'verstuurd')
   }
+
+  if (laden) return <Laden />
 
   if (!user) {
     return (
