@@ -9,7 +9,13 @@ export default async function handler(req, res) {
   const { type, aanvraagId } = req.body ?? {}
   if (!TYPES.has(type) || !aanvraagId) return res.status(400).json({ fout: 'ongeldig verzoek' })
 
+  const token = (req.headers.authorization ?? '').replace(/^Bearer /, '')
+  if (!token) return res.status(401).json({ fout: 'niet ingelogd' })
+
   const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
+
+  const { data: { user }, error: userError } = await supabase.auth.getUser(token)
+  if (userError || !user) return res.status(401).json({ fout: 'niet ingelogd' })
 
   // Server-side waarheid: aanvraag + dialect ophalen; client-input is alleen een verwijzing.
   const { data: aanvraag, error } = await supabase
@@ -18,6 +24,17 @@ export default async function handler(req, res) {
     .eq('id', aanvraagId)
     .single()
   if (error || !aanvraag) return res.status(404).json({ fout: 'aanvraag niet gevonden' })
+
+  // Autorisatie: aanvrager mag zijn eigen 'nieuwe_aanvraag' triggeren; vertaald/afgewezen alleen voor beheerders van het dialect.
+  if (type === 'nieuwe_aanvraag') {
+    if (user.id !== aanvraag.requester_id) return res.status(403).json({ fout: 'geen toegang' })
+  } else {
+    const [{ data: dialectAdmin }, { data: platformAdmin }] = await Promise.all([
+      supabase.from('dialect_admins').select('user_id').eq('dialect_id', aanvraag.dialect_id).eq('user_id', user.id).maybeSingle(),
+      supabase.from('platform_admins').select('user_id').eq('user_id', user.id).maybeSingle(),
+    ])
+    if (!dialectAdmin && !platformAdmin) return res.status(403).json({ fout: 'geen toegang' })
+  }
 
   let aan = [], onderwerp, tekst
   const site = process.env.SITE_URL || 'https://plat-navy.vercel.app'

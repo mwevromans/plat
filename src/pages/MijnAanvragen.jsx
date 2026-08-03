@@ -51,7 +51,7 @@ export default function MijnAanvragen() {
           {aanvragen.map((a) => (
             <li key={a.id} className="rounded border p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-gray-600">{a.dialects.name}</span>
+                <span className="text-sm font-semibold text-gray-600">{a.dialects?.name ?? 'Onbekend dialect'}</span>
                 <span className={`rounded px-2 py-0.5 text-xs font-semibold ${statusKleur(a.status)}`}>
                   {statusLabel(a.status)}
                 </span>

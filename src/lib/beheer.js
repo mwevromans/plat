@@ -11,9 +11,9 @@ export const getWachtrij = (dialectId) =>
     .eq('status', 'pending')
     .order('created_at', { ascending: true })
 
-/** Rondt een vertaalaanvraag af: status 'translated' + vertaling. */
-export const vertaalAanvraag = (id, { translatedText, translatedBy, trainingEligible }) =>
-  supabase
+/** Rondt een vertaalaanvraag af: status 'translated' + vertaling. Faalt met foutmelding als de aanvraag niet meer pending is (al afgehandeld). */
+export async function vertaalAanvraag(id, { translatedText, translatedBy, trainingEligible }) {
+  const { data, error } = await supabase
     .from('translation_requests')
     .update({
       status: 'translated',
@@ -23,13 +23,29 @@ export const vertaalAanvraag = (id, { translatedText, translatedBy, trainingElig
       training_eligible: trainingEligible,
     })
     .eq('id', id)
+    .eq('status', 'pending')
+    .select()
 
-/** Wijst een vertaalaanvraag af met reden. */
-export const wijsAanvraagAf = (id, reden) =>
-  supabase
+  if (!error && (data ?? []).length === 0) {
+    return { error: { message: 'Aanvraag is al afgehandeld.' } }
+  }
+  return { data, error }
+}
+
+/** Wijst een vertaalaanvraag af met reden. Faalt met foutmelding als de aanvraag niet meer pending is (al afgehandeld). */
+export async function wijsAanvraagAf(id, reden) {
+  const { data, error } = await supabase
     .from('translation_requests')
     .update({ status: 'rejected', rejection_reason: reden })
     .eq('id', id)
+    .eq('status', 'pending')
+    .select()
+
+  if (!error && (data ?? []).length === 0) {
+    return { error: { message: 'Aanvraag is al afgehandeld.' } }
+  }
+  return { data, error }
+}
 
 /** Openstaande woordinzendingen van een dialect, oudste eerst. */
 export const getInzendingen = (dialectId) =>

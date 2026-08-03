@@ -15,6 +15,7 @@ export default function Insturen() {
 
   async function versturen(e) {
     e.preventDefault()
+    if (!woord.trim()) return
     setStatus('bezig')
     const { error } = await maakInzending({
       dialectId: dialect.id,

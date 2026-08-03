@@ -9,6 +9,7 @@ export default function WachtrijTab({ dialectId }) {
   const { user } = useAuth()
   const [aanvragen, setAanvragen] = useState(null)
   const [concepten, setConcepten] = useState({}) // aanvraag-id -> { tekst, leermateriaal }
+  const [fouten, setFouten] = useState({})
   const [bezig, setBezig] = useState(null)
 
   const laadWachtrij = async () => {
@@ -38,13 +39,18 @@ export default function WachtrijTab({ dialectId }) {
     const concept = conceptVoor(aanvraag.id)
     if (!concept.tekst.trim()) return
     setBezig(aanvraag.id)
+    setFouten((f) => ({ ...f, [aanvraag.id]: '' }))
     const { error } = await vertaalAanvraag(aanvraag.id, {
       translatedText: concept.tekst.trim(),
       translatedBy: user.id,
       trainingEligible: concept.leermateriaal,
     })
-    if (!error) stuurNotificatie('aanvraag_vertaald', aanvraag.id)
     setBezig(null)
+    if (error) {
+      setFouten((f) => ({ ...f, [aanvraag.id]: 'Vertalen mislukt (is de aanvraag al afgehandeld?).' }))
+      return
+    }
+    stuurNotificatie('aanvraag_vertaald', aanvraag.id)
     await laadWachtrij()
   }
 
@@ -52,9 +58,14 @@ export default function WachtrijTab({ dialectId }) {
     const reden = window.prompt('Reden voor afwijzing?')
     if (reden === null) return
     setBezig(aanvraag.id)
+    setFouten((f) => ({ ...f, [aanvraag.id]: '' }))
     const { error } = await wijsAanvraagAf(aanvraag.id, reden)
-    if (!error) stuurNotificatie('aanvraag_afgewezen', aanvraag.id)
     setBezig(null)
+    if (error) {
+      setFouten((f) => ({ ...f, [aanvraag.id]: 'Afwijzen mislukt (is de aanvraag al afgehandeld?).' }))
+      return
+    }
+    stuurNotificatie('aanvraag_afgewezen', aanvraag.id)
     await laadWachtrij()
   }
 
@@ -107,6 +118,7 @@ export default function WachtrijTab({ dialectId }) {
                 Afwijzen
               </button>
             </div>
+            {fouten[a.id] && <p className="mt-2 text-sm text-red-700">{fouten[a.id]}</p>}
           </li>
         )
       })}

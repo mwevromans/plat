@@ -26,7 +26,7 @@ describe('BeheerGuard', () => {
 
   it('toont een melding zonder beheerrechten', () => {
     useDialectMock.mockReturnValue({ dialect: { id: 'd1' } })
-    useAuthMock.mockReturnValue({ laden: false, isBeheerderVan: () => false })
+    useAuthMock.mockReturnValue({ laden: false, rechtenLaden: false, isBeheerderVan: () => false })
     render(<BeheerGuard><p>Geheim</p></BeheerGuard>)
 
     expect(screen.getByText('Je bent geen beheerder van dit dialect.')).toBeTruthy()
@@ -35,9 +35,25 @@ describe('BeheerGuard', () => {
 
   it('toont de children met beheerrechten', () => {
     useDialectMock.mockReturnValue({ dialect: { id: 'd1' } })
-    useAuthMock.mockReturnValue({ laden: false, isBeheerderVan: (id) => id === 'd1' })
+    useAuthMock.mockReturnValue({ laden: false, rechtenLaden: false, isBeheerderVan: (id) => id === 'd1' })
     render(<BeheerGuard><p>Geheim</p></BeheerGuard>)
 
     expect(screen.getByText('Geheim')).toBeTruthy()
+  })
+
+  it('toont Laden zolang de beheerrechten nog laden, en pas daarna de children als beheerder (geen afwijzingsflash)', () => {
+    useDialectMock.mockReturnValue({ dialect: { id: 'd1' } })
+    useAuthMock.mockReturnValue({ laden: false, rechtenLaden: true, isBeheerderVan: () => false })
+    const { rerender } = render(<BeheerGuard><p>Geheim</p></BeheerGuard>)
+
+    expect(screen.getByText('Laden…')).toBeTruthy()
+    expect(screen.queryByText('Je bent geen beheerder van dit dialect.')).toBeNull()
+    expect(screen.queryByText('Geheim')).toBeNull()
+
+    useAuthMock.mockReturnValue({ laden: false, rechtenLaden: false, isBeheerderVan: (id) => id === 'd1' })
+    rerender(<BeheerGuard><p>Geheim</p></BeheerGuard>)
+
+    expect(screen.getByText('Geheim')).toBeTruthy()
+    expect(screen.queryByText('Je bent geen beheerder van dit dialect.')).toBeNull()
   })
 })

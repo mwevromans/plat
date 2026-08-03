@@ -41,9 +41,15 @@ export default function InzendingenTab({ dialectId }) {
 
   async function goedkeuren(inzending) {
     const formulier = formulierVoor(inzending)
+    const dialectWord = formulier.dialectWord?.trim()
+    const dutchMeaning = formulier.dutchMeaning?.trim()
+    if (!dialectWord || !dutchMeaning) {
+      setFouten((f) => ({ ...f, [inzending.id]: 'Vul dialectwoord en Nederlandse betekenis in.' }))
+      return
+    }
     setBezig(inzending.id)
     setFouten((f) => ({ ...f, [inzending.id]: '' }))
-    const { error } = await keurInzendingGoed(inzending, formulier)
+    const { error } = await keurInzendingGoed(inzending, { ...formulier, dialectWord, dutchMeaning })
     setBezig(null)
     if (error) {
       setFouten((f) => ({ ...f, [inzending.id]: 'Goedkeuren mislukt (bestaat het woord al?).' }))

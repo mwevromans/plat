@@ -33,6 +33,11 @@ function Probe() {
   return <p>{isBeheerderVan('dialect-a') ? 'beheerder' : 'geen-beheerder'}</p>
 }
 
+function RechtenLadenProbe() {
+  const { rechtenLaden } = useAuth()
+  return <p>{rechtenLaden ? 'rechten-laden' : 'rechten-klaar'}</p>
+}
+
 describe('AuthProvider - stale-rechten-guard bij uitloggen', () => {
   beforeEach(() => {
     for (const key of Object.keys(resolvers)) delete resolvers[key]
@@ -64,5 +69,39 @@ describe('AuthProvider - stale-rechten-guard bij uitloggen', () => {
     })
 
     expect(screen.getByText('geen-beheerder')).toBeTruthy()
+  })
+})
+
+describe('AuthProvider - rechtenLaden', () => {
+  beforeEach(() => {
+    for (const key of Object.keys(resolvers)) delete resolvers[key]
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  it('is true zolang getBeheerrechten in flight is, en false zodra de rechten binnen zijn', async () => {
+    supabase.auth.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'user-a' } } },
+    })
+
+    render(<AuthProvider><RechtenLadenProbe /></AuthProvider>)
+
+    expect(await screen.findByText('rechten-laden')).toBeTruthy()
+
+    await act(async () => {
+      resolvers['user-a']({ beheerderVan: [], isPlatformAdmin: false })
+    })
+
+    expect(screen.getByText('rechten-klaar')).toBeTruthy()
+  })
+
+  it('is false zonder ingelogde gebruiker', async () => {
+    supabase.auth.getSession.mockResolvedValue({ data: { session: null } })
+
+    render(<AuthProvider><RechtenLadenProbe /></AuthProvider>)
+
+    expect(await screen.findByText('rechten-klaar')).toBeTruthy()
   })
 })

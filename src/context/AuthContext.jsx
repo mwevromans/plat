@@ -9,6 +9,7 @@ export function AuthProvider({ children }) {
   const [laden, setLaden] = useState(true)
   const [beheerderVan, setBeheerderVan] = useState([])
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false)
+  const [rechtenLaden, setRechtenLaden] = useState(true)
   const huidigeGebruikerId = useRef(null)
 
   useEffect(() => {
@@ -21,12 +22,15 @@ export function AuthProvider({ children }) {
       if (!gebruikerId) {
         setBeheerderVan([])
         setIsPlatformAdmin(false)
+        setRechtenLaden(false)
         return
       }
+      setRechtenLaden(true)
       getBeheerrechten(gebruikerId).then((rechten) => {
         if (!actief || huidigeGebruikerId.current !== gebruikerId) return
         setBeheerderVan(rechten.beheerderVan)
         setIsPlatformAdmin(rechten.isPlatformAdmin)
+        setRechtenLaden(false)
       })
     }
 
@@ -62,7 +66,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, session, laden, uitloggen, beheerderVan, isPlatformAdmin, isBeheerderVan }}
+      value={{ user, session, laden, rechtenLaden, uitloggen, beheerderVan, isPlatformAdmin, isBeheerderVan }}
     >
       {children}
     </AuthContext.Provider>

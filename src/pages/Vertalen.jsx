@@ -16,6 +16,7 @@ export default function Vertalen() {
 
   async function versturen(e) {
     e.preventDefault()
+    if (!sourceText.trim()) return
     setStatus('bezig')
     const { data: nieuweAanvraag, error } = await maakAanvraag({
       dialectId: dialect.id,

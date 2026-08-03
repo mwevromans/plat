@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 const { fromMock } = vi.hoisted(() => ({ fromMock: vi.fn() }))
 vi.mock('./supabase', () => ({ supabase: { from: fromMock } }))
 
-const { keurInzendingGoed } = await import('./beheer')
+const { keurInzendingGoed, vertaalAanvraag, wijsAanvraagAf } = await import('./beheer')
 
 function maakInsertChain(result) {
   return {
@@ -89,5 +89,57 @@ describe('keurInzendingGoed', () => {
     const { error } = await keurInzendingGoed(inzending, velden)
 
     expect(error.message).toContain(woord.id)
+  })
+})
+
+function maakUpdateSelectChain(result) {
+  return {
+    update: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    select: vi.fn().mockResolvedValue(result),
+  }
+}
+
+describe('vertaalAanvraag', () => {
+  beforeEach(() => {
+    fromMock.mockReset()
+  })
+
+  it('geeft { error } terug als de aanvraag al is afgehandeld (0 rijen geraakt)', async () => {
+    fromMock.mockReturnValueOnce(maakUpdateSelectChain({ data: [], error: null }))
+
+    const { error } = await vertaalAanvraag('a1', { translatedText: 't', translatedBy: 'u1', trainingEligible: true })
+
+    expect(error.message).toContain('al afgehandeld')
+  })
+
+  it('geeft geen fout als de aanvraag nog pending was', async () => {
+    fromMock.mockReturnValueOnce(maakUpdateSelectChain({ data: [{ id: 'a1' }], error: null }))
+
+    const { error } = await vertaalAanvraag('a1', { translatedText: 't', translatedBy: 'u1', trainingEligible: true })
+
+    expect(error).toBeNull()
+  })
+})
+
+describe('wijsAanvraagAf', () => {
+  beforeEach(() => {
+    fromMock.mockReset()
+  })
+
+  it('geeft { error } terug als de aanvraag al is afgehandeld (0 rijen geraakt)', async () => {
+    fromMock.mockReturnValueOnce(maakUpdateSelectChain({ data: [], error: null }))
+
+    const { error } = await wijsAanvraagAf('a1', 'reden')
+
+    expect(error.message).toContain('al afgehandeld')
+  })
+
+  it('geeft geen fout als de aanvraag nog pending was', async () => {
+    fromMock.mockReturnValueOnce(maakUpdateSelectChain({ data: [{ id: 'a1' }], error: null }))
+
+    const { error } = await wijsAanvraagAf('a1', 'reden')
+
+    expect(error).toBeNull()
   })
 })
