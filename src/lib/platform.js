@@ -16,21 +16,37 @@ export const getAlleDialecten = () =>
     .select('*')
     .order('name')
 
+/** Slugs die al door de app zelf gebruikt worden; een dialect mag hier niet mee botsen. */
+const GERESERVEERDE_SLUGS = ['inloggen', 'platform', 'mijn-aanvragen', 'dialect-aanvragen']
+
 /**
  * Keurt een dialect-aanvraag goed: maakt eerst het dialect aan, maakt de aanvrager
  * daarna beheerder van dat dialect, en werkt pas dan de aanvraag bij (status 'approved'
- * + dialect_id). Bij een unieke-constraint-fout op de slug blijft de aanvraag ongewijzigd
- * en komt een leesbare fout terug voor de UI. Faalt de dialect_admins-insert na een
- * geslaagde dialect-insert, dan wordt het net aangemaakte dialect weer verwijderd
- * (compensatie, patroon keurInzendingGoed uit beheer.js). Blijkt de aanvraag bij de
- * laatste stap al afgehandeld (0 rijen geraakt), dan worden zowel de dialect_admins-rij
- * als het dialect weer verwijderd (dubbele compensatie) zodat de flow herhaalbaar blijft.
+ * + dialect_id). Levert de dialectnaam geen (of een gereserveerde) slug op, dan wordt
+ * er niets ingevoerd en komt direct een leesbare fout terug. Bij een unieke-constraint-fout
+ * op de slug blijft de aanvraag ongewijzigd en komt een leesbare fout terug voor de UI.
+ * Faalt de dialect_admins-insert na een geslaagde dialect-insert, dan wordt het net
+ * aangemaakte dialect weer verwijderd (compensatie, patroon keurInzendingGoed uit
+ * beheer.js). Faalt de aanvraag-update, of blijkt de aanvraag al afgehandeld (0 rijen
+ * geraakt), dan worden zowel de dialect_admins-rij als het dialect weer verwijderd
+ * (dubbele compensatie) zodat de flow herhaalbaar blijft; lukt zo'n opruim-delete zelf
+ * niet, dan komt het dialect-id in de foutmelding zodat een beheerder handmatig kan
+ * opruimen (patroon keurInzendingGoed uit beheer.js).
  */
 export async function keurDialectAanvraagGoed(aanvraag) {
+  const slug = slugify(aanvraag.name)
+
+  if (!slug) {
+    return { error: { message: 'Kan geen geldige URL-naam maken uit deze dialectnaam.' } }
+  }
+  if (GERESERVEERDE_SLUGS.includes(slug)) {
+    return { error: { message: 'Deze naam botst met een pagina van de app zelf.' } }
+  }
+
   const { data: dialect, error: dialectError } = await supabase
     .from('dialects')
     .insert({
-      slug: slugify(aanvraag.name),
+      slug,
       name: aanvraag.name,
       region: aanvraag.region,
       status: 'active',
@@ -61,10 +77,26 @@ export async function keurDialectAanvraagGoed(aanvraag) {
     .eq('status', 'pending')
     .select()
 
-  if (!error && (data ?? []).length === 0) {
-    await supabase.from('dialect_admins').delete().eq('dialect_id', dialect.id)
-    await supabase.from('dialects').delete().eq('id', dialect.id)
-    return { error: { message: 'Aanvraag is al afgehandeld.' } }
+  if (error || (data ?? []).length === 0) {
+    const { error: adminDeleteError } = await supabase.from('dialect_admins').delete().eq('dialect_id', dialect.id)
+    if (adminDeleteError) {
+      return {
+        error: {
+          message: `Bijwerken van de aanvraag is mislukt én de dialect_admins-rij (dialect_id: ${dialect.id}) kon niet automatisch worden opgeruimd. Vraag een beheerder om dialect ${dialect.id} handmatig op te ruimen.`,
+        },
+      }
+    }
+
+    const { error: dialectDeleteError } = await supabase.from('dialects').delete().eq('id', dialect.id)
+    if (dialectDeleteError) {
+      return {
+        error: {
+          message: `Bijwerken van de aanvraag is mislukt én het aangemaakte dialect (id: ${dialect.id}) kon niet automatisch worden opgeruimd. Vraag een beheerder om dialect ${dialect.id} handmatig te verwijderen.`,
+        },
+      }
+    }
+
+    return { error: error ?? { message: 'Aanvraag is al afgehandeld.' } }
   }
 
   return { data, error }

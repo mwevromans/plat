@@ -70,6 +70,20 @@ describe('keurDialectAanvraagGoed', () => {
     expect(error).toBeNull()
   })
 
+  it('geeft een leesbare fout terug als de dialectnaam geen geldige slug oplevert, zonder enige insert', async () => {
+    const { error } = await keurDialectAanvraagGoed({ ...aanvraag, name: '!!!' })
+
+    expect(fromMock).not.toHaveBeenCalled()
+    expect(error.message).toContain('Kan geen geldige URL-naam maken')
+  })
+
+  it('geeft een leesbare fout terug bij een gereserveerde slug, zonder enige insert', async () => {
+    const { error } = await keurDialectAanvraagGoed({ ...aanvraag, name: 'Inloggen' })
+
+    expect(fromMock).not.toHaveBeenCalled()
+    expect(error.message).toContain('botst met een pagina van de app zelf')
+  })
+
   it('geeft een leesbare fout terug bij een slugbotsing, zonder verdere stappen', async () => {
     const dialectChain = maakInsertSingleChain({ data: null, error: { code: '23505', message: 'duplicate key' } })
     fromMock.mockReturnValueOnce(dialectChain)
@@ -114,6 +128,28 @@ describe('keurDialectAanvraagGoed', () => {
     expect(fromMock).toHaveBeenNthCalledWith(5, 'dialects')
     expect(dialectDeleteChain.eq).toHaveBeenCalledWith('id', dialect.id)
     expect(error.message).toContain('al afgehandeld')
+  })
+
+  it('verwijdert dialect_admins én dialect (dubbele compensatie) als de aanvraag-update zelf een fout teruggeeft', async () => {
+    const dialectChain = maakInsertSingleChain({ data: dialect, error: null })
+    const adminChain = maakInsertChain({ error: null })
+    const updateChain = maakUpdateSelectChain({ data: null, error: { message: 'update mislukt' } })
+    const adminDeleteChain = maakDeleteChain({ error: null })
+    const dialectDeleteChain = maakDeleteChain({ error: null })
+    fromMock
+      .mockReturnValueOnce(dialectChain)
+      .mockReturnValueOnce(adminChain)
+      .mockReturnValueOnce(updateChain)
+      .mockReturnValueOnce(adminDeleteChain)
+      .mockReturnValueOnce(dialectDeleteChain)
+
+    const { error } = await keurDialectAanvraagGoed(aanvraag)
+
+    expect(fromMock).toHaveBeenNthCalledWith(4, 'dialect_admins')
+    expect(adminDeleteChain.eq).toHaveBeenCalledWith('dialect_id', dialect.id)
+    expect(fromMock).toHaveBeenNthCalledWith(5, 'dialects')
+    expect(dialectDeleteChain.eq).toHaveBeenCalledWith('id', dialect.id)
+    expect(error).toEqual({ message: 'update mislukt' })
   })
 })
 
