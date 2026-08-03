@@ -3,6 +3,7 @@ import { Outlet, useParams, Link } from 'react-router-dom'
 import { DialectContext } from './useDialect'
 import { getDialectBySlug } from '../lib/dialecten'
 import Laden from '../components/Laden'
+import DialectNav from '../components/DialectNav'
 
 export function DialectProvider() {
   const { dialectSlug } = useParams()
@@ -33,6 +34,7 @@ export function DialectProvider() {
 
   return (
     <DialectContext.Provider value={{ dialect }}>
+      <DialectNav />
       <Outlet />
     </DialectContext.Provider>
   )

@@ -3,6 +3,7 @@ import { render, screen, act, waitFor, cleanup } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import { DialectProvider } from './DialectContext'
 import { useDialect } from './useDialect'
+import { AuthContext } from './useAuth'
 
 const { resolvers } = vi.hoisted(() => ({ resolvers: {} }))
 
@@ -24,14 +25,16 @@ function NaarVenlo() {
 
 function renderApp(initialEntry) {
   return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <NaarVenlo />
-      <Routes>
-        <Route path="/:dialectSlug" element={<DialectProvider />}>
-          <Route index element={<DialectProbe />} />
-        </Route>
-      </Routes>
-    </MemoryRouter>
+    <AuthContext.Provider value={{ isBeheerderVan: () => false }}>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <NaarVenlo />
+        <Routes>
+          <Route path="/:dialectSlug" element={<DialectProvider />}>
+            <Route index element={<DialectProbe />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </AuthContext.Provider>
   )
 }
 
