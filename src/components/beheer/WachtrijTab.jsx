@@ -1,16 +1,21 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/useAuth'
+import { useDialect } from '../../context/useDialect'
 import { getWachtrij, vertaalAanvraag, wijsAanvraagAf } from '../../lib/beheer'
 import { stuurNotificatie } from '../../lib/notificaties'
+import { vraagAiConcept } from '../../lib/ai'
 import Laden from '../Laden'
 
 /** Wachtrij-tab: openstaande vertaalaanvragen vertalen of afwijzen. */
 export default function WachtrijTab({ dialectId }) {
   const { user } = useAuth()
+  const { dialect } = useDialect()
   const [aanvragen, setAanvragen] = useState(null)
   const [concepten, setConcepten] = useState({}) // aanvraag-id -> { tekst, leermateriaal }
+  const [aiInfo, setAiInfo] = useState({}) // aanvraag-id -> { model, kostenUsd }
   const [fouten, setFouten] = useState({})
   const [bezig, setBezig] = useState(null)
+  const [aiBezig, setAiBezig] = useState(null)
 
   const laadWachtrij = async () => {
     const { data } = await getWachtrij(dialectId)
@@ -33,6 +38,22 @@ export default function WachtrijTab({ dialectId }) {
 
   function zetConcept(id, wijziging) {
     setConcepten((c) => ({ ...c, [id]: { ...conceptVoor(id), ...wijziging } }))
+  }
+
+  async function aiConcept(aanvraag) {
+    const huidige = conceptVoor(aanvraag.id).tekst
+    if (huidige.trim() && !window.confirm('Bestaande vertaling overschrijven met AI-concept?')) return
+
+    setAiBezig(aanvraag.id)
+    setFouten((f) => ({ ...f, [aanvraag.id]: '' }))
+    const { draft, model, kostenUsd, fout } = await vraagAiConcept(aanvraag.id)
+    setAiBezig(null)
+    if (fout) {
+      setFouten((f) => ({ ...f, [aanvraag.id]: fout }))
+      return
+    }
+    zetConcept(aanvraag.id, { tekst: draft })
+    setAiInfo((info) => ({ ...info, [aanvraag.id]: { model, kostenUsd } }))
   }
 
   async function vertalen(aanvraag) {
@@ -94,6 +115,21 @@ export default function WachtrijTab({ dialectId }) {
               rows={2}
               className="mt-2 w-full rounded border p-2"
             />
+            {dialect.ai_enabled && (
+              <button
+                disabled={aiBezig === a.id}
+                onClick={() => aiConcept(a)}
+                className="mt-2 rounded border px-3 py-1 text-sm disabled:opacity-50"
+              >
+                {aiBezig === a.id ? 'Bezig…' : 'AI-concept'}
+              </button>
+            )}
+            {aiInfo[a.id] && (
+              <p className="mt-1 text-sm text-gray-500">
+                AI-concept ({aiInfo[a.id].model}
+                {aiInfo[a.id].kostenUsd != null ? `, ±$${aiInfo[a.id].kostenUsd}` : ''}) — controleer vóór goedkeuren
+              </p>
+            )}
             <label className="mt-2 flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
