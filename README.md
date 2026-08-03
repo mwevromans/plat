@@ -30,6 +30,11 @@ Vercel (email via Resend) · Capacitor (iOS/Android, fase 5)
 
 Database-migraties: zie `supabase/README.md`.
 
+## Native app (iOS/Android)
+
+Capacitor-schil om dezelfde webbuild, met deep-link magic-link-login. Setup,
+dagelijkse workflow en store-voorbereiding: zie `docs/native-app.md`.
+
 ## Vercel omgevingsvariabelen
 
 **E-mailnotificaties (fase 2+):**
@@ -56,4 +61,5 @@ AI per dialect wordt beheerd via de kolom `dialects.ai_enabled` (platformbeheer/
 - `npm test` — Vitest
 - `npm run lint` — ESLint
 - `npm run build` — productie-build
+- `npm run release:native` — trekt de native storeversies (Android/iOS) gelijk met `package.json`
 - `node scripts/migreer-kessels.mjs` — eenmalige datamigratie (zie env-vars in het script)

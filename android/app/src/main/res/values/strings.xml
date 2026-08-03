@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Plat!</string>
+    <string name="title_activity_main">Plat!</string>
+    <string name="package_name">nl.vroompies.plat</string>
+    <string name="custom_url_scheme">nl.vroompies.plat</string>
+</resources>
