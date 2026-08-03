@@ -52,3 +52,4 @@ Mark gaf opdracht om fases 2–5 zelfstandig door te bouwen ("go for it"), met d
 - **B3.7** `ai_enabled` gaat alleen op het TEST-project aan; prod blijft uit tot `ANTHROPIC_API_KEY` in Vercel staat (anders ziet Ellen een knop die altijd een foutmelding geeft). GEBRUIKERSACTIE: key zetten, dan zet ik prod aan.
 - **B3.8** (uit eindreview fase 3) Als het vertaalveld door de AI-knop is gevuld, gaat het "leermateriaal"-vinkje automatisch uit (beheerder kan bewust weer aanzetten). Motivering: voorkomt AI-op-AI-feedbackloop in het few-shot-corpus.
 - **B4.5** Geen e-mailnotificatie "dialect goedgekeurd" in deze sprint (vergt nieuw notificatietype); aanvrager ziet de status in-app bij zijn aanvragen. Vervolgpunt.
+- **B5.3** Bundle-id placeholder `nl.vroompies.plat` (naar Ko-fi-naam vroompies; Plat! heeft nog geen eigen domein). LET OP: vóór de eerste store-submission nog wijzigbaar, daarna definitief — expliciet ter beslissing aan Mark voorgelegd in de eindpresentatie.
