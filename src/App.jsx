@@ -12,6 +12,7 @@ import MijnAanvragen from './pages/MijnAanvragen'
 import DialectAanvragen from './pages/DialectAanvragen'
 import Beheer from './pages/Beheer'
 import Insturen from './pages/Insturen'
+import Platform from './pages/Platform'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/inloggen" element={<Inloggen />} />
           <Route path="/mijn-aanvragen" element={<MijnAanvragen />} />
           <Route path="/dialect-aanvragen" element={<DialectAanvragen />} />
+          <Route path="/platform" element={<Platform />} />
           <Route path="/:dialectSlug" element={<DialectProvider />}>
             <Route index element={<Navigate to="woordenboek" replace />} />
             <Route path="woordenboek" element={<Woordenboek />} />
