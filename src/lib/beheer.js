@@ -44,6 +44,10 @@ export const getInzendingen = (dialectId) =>
  * Keurt een inzending goed: maakt eerst het woord aan, en werkt pas bij succes
  * de inzending bij (status 'approved' + word_id). Bij een unieke-constraint-fout
  * op het woord blijft de inzending ongewijzigd en komt de fout terug voor de UI.
+ * Faalt de submission-update na een geslaagde woord-insert, dan wordt het net
+ * aangemaakte woord weer verwijderd (compensatie) zodat de flow herhaalbaar blijft;
+ * lukt ook die verwijdering niet, dan komt het woord-id in de foutmelding zodat
+ * een beheerder handmatig kan opruimen.
  */
 export async function keurInzendingGoed(inzending, { dialectWord, dutchMeaning, exampleSentence, partOfSpeech }) {
   const { data: woord, error: woordError } = await supabase
@@ -66,7 +70,19 @@ export async function keurInzendingGoed(inzending, { dialectWord, dutchMeaning, 
     .update({ status: 'approved', word_id: woord.id })
     .eq('id', inzending.id)
 
-  return { data: woord, error }
+  if (error) {
+    const { error: verwijderError } = await supabase.from('words').delete().eq('id', woord.id)
+    if (verwijderError) {
+      return {
+        error: {
+          message: `Bijwerken van de inzending is mislukt én het aangemaakte woord (id: ${woord.id}) kon niet automatisch worden opgeruimd. Vraag een beheerder om woord ${woord.id} handmatig te verwijderen.`,
+        },
+      }
+    }
+    return { error }
+  }
+
+  return { data: woord, error: null }
 }
 
 /** Wijst een woordinzending af met reden. */
