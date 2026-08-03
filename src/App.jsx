@@ -7,6 +7,7 @@ import Inloggen from './pages/Inloggen'
 import Woordenboek from './pages/Woordenboek'
 import Woord from './pages/Woord'
 import Vertalen from './pages/Vertalen'
+import Vertalingen from './pages/Vertalingen'
 import MijnAanvragen from './pages/MijnAanvragen'
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/:dialectSlug" element={<DialectProvider />}>
             <Route index element={<Navigate to="woordenboek" replace />} />
             <Route path="woordenboek" element={<Woordenboek />} />
+            <Route path="vertalingen" element={<Vertalingen />} />
             <Route path="woord/:woordSlug" element={<Woord />} />
             <Route path="vertalen" element={<Vertalen />} />
           </Route>
