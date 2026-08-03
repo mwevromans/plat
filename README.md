@@ -12,6 +12,8 @@ Woordenboek en vertaalapp voor dialecten — te beginnen met het Kessels.
 - **Beheerscherm**: Beheerders beheren vertalingswachtrij, keuren woorden goed, configureren dialect
 - **E-mailnotificaties**: Meldingen via Resend (env: `RESEND_API_KEY`)
 - **AI-testmodus**: Beheerders kunnen AI-conceptvertalingen genereren (Claude of OpenAI-compatible); kosten per aanroep gelogd; per dialect aan/uit via `dialects.ai_enabled`; concept alleen voor beheerders zichtbaar
+- **Dialect aanvragen**: Ingelogde gebruikers vragen een nieuw dialect aan (naam, regio, motivatie) en zien de status ervan bij hun aanvragen
+- **Platform-beheerscherm**: Platformbeheerders keuren dialect-aanvragen goed of af; bij goedkeuring wordt het dialect aangemaakt en de aanvrager automatisch beheerder; overzicht van alle dialecten (incl. status en AI-instelling)
 
 Spec: `docs/superpowers/specs/2026-08-01-plat-dialect-app-design.md`
 
@@ -44,6 +46,10 @@ Database-migraties: zie `supabase/README.md`.
 - `AI_MAX_VOORBEELDEN` — Maximum aantal voorbeelden voor prompt-context (standaard: 20)
 
 AI per dialect wordt beheerd via de kolom `dialects.ai_enabled` (platformbeheer/SQL). Conceptvertalingen zijn alleen zichtbaar voor dialect- en platformbeheerders.
+
+## Bekende beperkingen
+
+- Geen e-mailnotificatie bij goedkeuren/afwijzen van een dialect-aanvraag (B4.5): vergt een nieuw notificatietype in `api/notificatie.js`, bewust uitgesteld naar een vervolgfase. De aanvrager ziet de status in-app bij "Mijn aanvragen".
 
 ## Scripts
 
