@@ -22,6 +22,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Magic-link deep link via custom scheme: nl.vroompies.plat://login-callback
+                 Werkt zonder domeinverificatie; primaire terugkeer-route voor fase 5. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="nl.vroompies.plat" android:host="login-callback" />
+            </intent-filter>
+
         </activity>
 
         <provider

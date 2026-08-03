@@ -70,10 +70,18 @@ daarvoor is er losse code:
    `appUrlOpen`, wisselt de `code` in voor een sessie
    (`exchangeCodeForSession`) en navigeert naar `next`.
 
-Native-registratie van het scheme zit al in de gegenereerde projecten
-(`android/app/src/main/AndroidManifest.xml` intent-filter, `ios/App/App/Info.plist`
-`CFBundleURLTypes`) — Capacitor's `cap add` zet dit op basis van de `appId` in
-`capacitor.config.json`.
+Native-registratie van het scheme staat in de repo, maar let op: `cap add`
+zet dit **niet** automatisch op basis van de `appId` — het scheme is
+handmatig toegevoegd aan beide gegenereerde projecten:
+- **Android** — `android/app/src/main/AndroidManifest.xml`: een tweede
+  `intent-filter` op `MainActivity` voor `android:scheme="nl.vroompies.plat"`,
+  `android:host="login-callback"`.
+- **iOS** — `ios/App/App/Info.plist`: `CFBundleURLTypes` met
+  `CFBundleURLSchemes = ["nl.vroompies.plat"]`.
+
+⚠️ Wijzigt de bundle-id/scheme later (bijv. bij de B5.3-cutover), dan moeten
+deze twee plekken mee-veranderen — een `cap add`/`cap sync` doet dat niet
+voor je.
 
 ### Supabase-configuratie (al geregeld)
 
