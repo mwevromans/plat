@@ -43,3 +43,7 @@ Mark gaf opdracht om fases 2–5 zelfstandig door te bouwen ("go for it"), met d
 
 - **B6.1** UI blijft functioneel-sober; de door Mark gewenste aparte design-stap ("claude design") staat nog open en is niet in deze sprint gedaan (bewust: functionaliteit eerst, restyling raakt dan alle schermen in één keer).
 - **B6.2** Versie-bumps per fase: 0.2.0 (fase 2), 0.3.0 (fase 3), 0.4.0 (fase 4), 0.5.0 (fase 5-prep).
+
+## Aanvullingen tijdens de sprint
+
+- **B2.10** (uit eindreview fase 2) Notificatie-endpoint vereist een Supabase-JWT: `nieuwe_aanvraag` alleen door de aanvrager zelf, `aanvraag_vertaald`/`aanvraag_afgewezen` alleen door dialect-/platform-admins. Motivering: anonieme replay/spam-vector (publieke historie lekt aanvraag-ids) gedicht zonder rate-limiting-infrastructuur.
