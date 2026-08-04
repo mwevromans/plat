@@ -1,8 +1,10 @@
+import { useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { DialectProvider } from './context/DialectContext'
 import Layout from './components/Layout'
 import DeepLinkHandler from './components/DeepLinkHandler'
+import { stelStatusBalkIn } from './lib/statusbar'
 import Home from './pages/Home'
 import Inloggen from './pages/Inloggen'
 import Woordenboek from './pages/Woordenboek'
@@ -16,6 +18,10 @@ import Insturen from './pages/Insturen'
 import Platform from './pages/Platform'
 
 export default function App() {
+  useEffect(() => {
+    stelStatusBalkIn()
+  }, [])
+
   return (
     <AuthProvider>
       <DeepLinkHandler />

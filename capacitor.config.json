@@ -3,6 +3,7 @@
   "appName": "Plat!",
   "webDir": "dist",
   "includePlugins": [
-    "@capacitor/app"
+    "@capacitor/app",
+    "@capacitor/status-bar"
   ]
 }
