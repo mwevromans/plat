@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getInzendingen, keurInzendingGoed, wijsInzendingAf } from '../../lib/beheer'
+import Knop from '../ui/Knop'
+import { veldKlasse } from '../ui/Veld'
 import Laden from '../Laden'
 
 /** Inzendingen-tab: pending woordinzendingen goedkeuren (met voorgevuld formulier) of afwijzen. */
@@ -70,63 +72,57 @@ export default function InzendingenTab({ dialectId }) {
   if (!inzendingen) return <Laden />
 
   if (inzendingen.length === 0) {
-    return <p className="mt-4 text-gray-500">Geen openstaande inzendingen.</p>
+    return <p className="mt-4 text-inkt-mild">Geen openstaande inzendingen.</p>
   }
 
   return (
-    <ul className="mt-4 space-y-4">
+    <ul className="mt-4 flex flex-col gap-4">
       {inzendingen.map((i) => {
         const formulier = formulierVoor(i)
         return (
-          <li key={i.id} className="rounded border p-3">
-            <p className="font-semibold">{i.original_word}</p>
-            {i.dutch_meaning && <p className="text-gray-600">{i.dutch_meaning}</p>}
-            {i.context_note && <p className="mt-1 text-sm text-gray-600">Toelichting: {i.context_note}</p>}
-            <div className="mt-2 space-y-2">
+          <li key={i.id} className="rounded-kaart border border-zand-rand bg-white p-5 shadow-sm">
+            <p className="font-display text-[21px] tracking-tight">{i.original_word}</p>
+            {i.dutch_meaning && <p className="mt-1 text-inkt-mild">{i.dutch_meaning}</p>}
+            {i.context_note && (
+              <p className="mt-1 text-[15px] text-inkt-mild">Toelichting: {i.context_note}</p>
+            )}
+            <div className="mt-3 flex flex-col gap-2.5">
               <input
                 required
                 value={formulier.dialectWord}
                 onChange={(e) => zetFormulier(i, { dialectWord: e.target.value })}
                 placeholder="Dialectwoord"
-                className="w-full rounded border p-2"
+                className={veldKlasse()}
               />
               <input
                 required
                 value={formulier.dutchMeaning}
                 onChange={(e) => zetFormulier(i, { dutchMeaning: e.target.value })}
                 placeholder="Nederlandse betekenis"
-                className="w-full rounded border p-2"
+                className={veldKlasse()}
               />
               <input
                 value={formulier.exampleSentence}
                 onChange={(e) => zetFormulier(i, { exampleSentence: e.target.value })}
                 placeholder="Voorbeeldzin (optioneel)"
-                className="w-full rounded border p-2"
+                className={veldKlasse()}
               />
               <input
                 value={formulier.partOfSpeech}
                 onChange={(e) => zetFormulier(i, { partOfSpeech: e.target.value })}
                 placeholder="Woordsoort (optioneel)"
-                className="w-full rounded border p-2"
+                className={veldKlasse()}
               />
             </div>
-            <div className="mt-2 flex gap-2">
-              <button
-                disabled={bezig === i.id}
-                onClick={() => goedkeuren(i)}
-                className="rounded bg-emerald-700 px-3 py-1 text-sm font-semibold text-white disabled:opacity-50"
-              >
+            <div className="mt-3 flex gap-2.5">
+              <Knop disabled={bezig === i.id} onClick={() => goedkeuren(i)}>
                 Goedkeuren
-              </button>
-              <button
-                disabled={bezig === i.id}
-                onClick={() => afwijzen(i)}
-                className="rounded border px-3 py-1 text-sm disabled:opacity-50"
-              >
+              </Knop>
+              <Knop variant="secundair" disabled={bezig === i.id} onClick={() => afwijzen(i)}>
                 Afwijzen
-              </button>
+              </Knop>
             </div>
-            {fouten[i.id] && <p className="mt-2 text-sm text-red-700">{fouten[i.id]}</p>}
+            {fouten[i.id] && <p className="mt-2 text-sm text-afgewezen-tekst">{fouten[i.id]}</p>}
           </li>
         )
       })}

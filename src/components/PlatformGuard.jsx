@@ -8,7 +8,11 @@ export default function PlatformGuard({ children }) {
   if (laden || rechtenLaden) return <Laden />
 
   if (!isPlatformAdmin) {
-    return <p className="p-4 text-red-700">Je bent geen platformbeheerder.</p>
+    return (
+      <div className="rounded-kaart border border-afgewezen-zacht bg-white p-5 text-afgewezen-tekst shadow-sm">
+        Je bent geen platformbeheerder.
+      </div>
+    )
   }
 
   return children

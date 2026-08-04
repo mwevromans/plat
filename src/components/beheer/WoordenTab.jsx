@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react'
 import { getAlleWoorden, maakWoord, updateWoord } from '../../lib/beheer'
 import { PAGINA_GROOTTE } from '../../lib/woorden'
+import Knop from '../ui/Knop'
+import { veldKlasse } from '../ui/Veld'
 import Laden from '../Laden'
 
 const LEEG_FORMULIER = { dialectWord: '', dutchMeaning: '', exampleSentence: '', partOfSpeech: '' }
+
+const BEWERK_VELDEN = [
+  { key: 'dialectWord', placeholder: 'Dialectwoord' },
+  { key: 'dutchMeaning', placeholder: 'Nederlandse betekenis' },
+  { key: 'exampleSentence', placeholder: 'Voorbeeldzin' },
+  { key: 'partOfSpeech', placeholder: 'Woordsoort' },
+]
 
 /** Woorden-tab: overzicht (incl. deprecated), nieuw woord aanmaken, bewerken, status togglen. */
 export default function WoordenTab({ dialectId }) {
@@ -74,123 +83,168 @@ export default function WoordenTab({ dialectId }) {
   const laatstePagina = Math.max(0, Math.ceil(totaal / PAGINA_GROOTTE) - 1)
 
   return (
-    <div>
-      <form onSubmit={aanmaken} className="mt-4 rounded border p-3">
-        <h2 className="font-semibold">Nieuw woord</h2>
-        <input
-          required
-          value={nieuw.dialectWord}
-          onChange={(e) => setNieuw({ ...nieuw, dialectWord: e.target.value })}
-          placeholder="Dialectwoord"
-          className="mt-2 w-full rounded border p-2"
-        />
-        <input
-          required
-          value={nieuw.dutchMeaning}
-          onChange={(e) => setNieuw({ ...nieuw, dutchMeaning: e.target.value })}
-          placeholder="Nederlandse betekenis"
-          className="mt-2 w-full rounded border p-2"
-        />
-        <input
-          value={nieuw.exampleSentence}
-          onChange={(e) => setNieuw({ ...nieuw, exampleSentence: e.target.value })}
-          placeholder="Voorbeeldzin (optioneel)"
-          className="mt-2 w-full rounded border p-2"
-        />
-        <input
-          value={nieuw.partOfSpeech}
-          onChange={(e) => setNieuw({ ...nieuw, partOfSpeech: e.target.value })}
-          placeholder="Woordsoort (optioneel)"
-          className="mt-2 w-full rounded border p-2"
-        />
-        <button type="submit" className="mt-2 rounded bg-emerald-700 px-3 py-1 text-sm font-semibold text-white">
+    <div className="mt-4 flex flex-col gap-6">
+      <form onSubmit={aanmaken} className="rounded-kaart border border-zand-rand bg-white p-5 shadow-sm">
+        <h2 className="font-display text-xl font-semibold tracking-tight">Nieuw woord</h2>
+        <div className="mt-3 flex flex-col gap-3">
+          <input
+            required
+            value={nieuw.dialectWord}
+            onChange={(e) => setNieuw({ ...nieuw, dialectWord: e.target.value })}
+            placeholder="Dialectwoord"
+            className={veldKlasse()}
+          />
+          <input
+            required
+            value={nieuw.dutchMeaning}
+            onChange={(e) => setNieuw({ ...nieuw, dutchMeaning: e.target.value })}
+            placeholder="Nederlandse betekenis"
+            className={veldKlasse()}
+          />
+          <input
+            value={nieuw.exampleSentence}
+            onChange={(e) => setNieuw({ ...nieuw, exampleSentence: e.target.value })}
+            placeholder="Voorbeeldzin (optioneel)"
+            className={veldKlasse()}
+          />
+          <input
+            value={nieuw.partOfSpeech}
+            onChange={(e) => setNieuw({ ...nieuw, partOfSpeech: e.target.value })}
+            placeholder="Woordsoort (optioneel)"
+            className={veldKlasse()}
+          />
+        </div>
+        <Knop type="submit" className="mt-3">
           Toevoegen
-        </button>
-        {fout && <p className="mt-2 text-sm text-red-700">{fout}</p>}
+        </Knop>
+        {fout && <p className="mt-2 text-sm text-afgewezen-tekst">{fout}</p>}
       </form>
 
       {!woorden ? (
         <Laden />
       ) : (
-        <ul className="mt-4 divide-y">
-          {woorden.map((w) => (
-            <li key={w.id} className="p-2">
-              {bewerkId === w.id ? (
-                <div className="space-y-2">
-                  <input
-                    value={bewerkForm.dialectWord}
-                    onChange={(e) => setBewerkForm({ ...bewerkForm, dialectWord: e.target.value })}
-                    className="w-full rounded border p-2"
-                  />
-                  <input
-                    value={bewerkForm.dutchMeaning}
-                    onChange={(e) => setBewerkForm({ ...bewerkForm, dutchMeaning: e.target.value })}
-                    className="w-full rounded border p-2"
-                  />
-                  <input
-                    value={bewerkForm.exampleSentence}
-                    onChange={(e) => setBewerkForm({ ...bewerkForm, exampleSentence: e.target.value })}
-                    placeholder="Voorbeeldzin"
-                    className="w-full rounded border p-2"
-                  />
-                  <input
-                    value={bewerkForm.partOfSpeech}
-                    onChange={(e) => setBewerkForm({ ...bewerkForm, partOfSpeech: e.target.value })}
-                    placeholder="Woordsoort"
-                    className="w-full rounded border p-2"
-                  />
-                  <div className="flex gap-2">
-                    <button onClick={() => opslaan(w.id)} className="rounded bg-emerald-700 px-3 py-1 text-sm font-semibold text-white">
-                      Opslaan
-                    </button>
-                    <button onClick={() => setBewerkId(null)} className="rounded border px-3 py-1 text-sm">
-                      Annuleren
-                    </button>
+        <>
+          {/* Desktop: tabel */}
+          <div className="hidden overflow-hidden rounded-kaart border border-zand-rand bg-white md:block">
+            <div className="grid grid-cols-[1.1fr_1.3fr_1fr_.7fr] gap-4 bg-zand px-5 py-3 text-[13px] font-semibold tracking-[0.08em] text-steen uppercase">
+              <div>Dialect</div>
+              <div>Nederlands</div>
+              <div>Bijgewerkt</div>
+              <div>Status</div>
+            </div>
+            {woorden.map((w) => (
+              <div key={w.id} className="border-t border-zand-rand px-5 py-3.5">
+                {bewerkId === w.id ? (
+                  <div className="flex flex-col gap-2">
+                    {BEWERK_VELDEN.map(({ key, placeholder }) => (
+                      <input
+                        key={key}
+                        value={bewerkForm[key]}
+                        onChange={(e) => setBewerkForm({ ...bewerkForm, [key]: e.target.value })}
+                        placeholder={placeholder}
+                        className={veldKlasse()}
+                      />
+                    ))}
+                    <div className="flex gap-2">
+                      <Knop onClick={() => opslaan(w.id)}>Opslaan</Knop>
+                      <Knop variant="secundair" onClick={() => setBewerkId(null)}>
+                        Annuleren
+                      </Knop>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <span className="font-semibold">{w.dialect_word}</span>
-                    <span className="ml-2 text-gray-600">{w.dutch_meaning}</span>
-                    <span
-                      className={`ml-2 rounded px-2 py-0.5 text-xs font-semibold ${
-                        w.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-800'
-                      }`}
-                    >
-                      {w.status === 'active' ? 'Actief' : 'Vervallen'}
-                    </span>
+                ) : (
+                  <div className="grid grid-cols-[1.1fr_1.3fr_1fr_.7fr] items-center gap-4">
+                    <div className="font-display text-[21px] tracking-tight">{w.dialect_word}</div>
+                    <div className="text-inkt-mild">{w.dutch_meaning}</div>
+                    <div className="text-[15px] text-steen">{new Date(w.updated_at).toLocaleDateString('nl-NL')}</div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          w.status === 'active' ? 'bg-maasgroen-zacht text-maasgroen-donker' : 'bg-zand text-inkt-mild'
+                        }`}
+                      >
+                        {w.status === 'active' ? 'Actief' : 'Vervallen'}
+                      </span>
+                    </div>
+                    <div className="col-span-4 mt-2 flex gap-2">
+                      <Knop variant="secundair" onClick={() => beginBewerken(w)} className="min-h-9 px-4 text-sm">
+                        Bewerken
+                      </Knop>
+                      <Knop variant="secundair" onClick={() => togglenStatus(w)} className="min-h-9 px-4 text-sm">
+                        {w.status === 'active' ? 'Op vervallen zetten' : 'Activeren'}
+                      </Knop>
+                    </div>
                   </div>
-                  <div className="flex shrink-0 gap-2">
-                    <button onClick={() => beginBewerken(w)} className="rounded border px-3 py-1 text-sm">
-                      Bewerken
-                    </button>
-                    <button onClick={() => togglenStatus(w)} className="rounded border px-3 py-1 text-sm">
-                      {w.status === 'active' ? 'Op vervallen zetten' : 'Activeren'}
-                    </button>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Mobiel: kaartenlijst */}
+          <ul className="flex flex-col gap-3 md:hidden">
+            {woorden.map((w) => (
+              <li key={w.id} className="rounded-kaart border border-zand-rand bg-white p-4 shadow-sm">
+                {bewerkId === w.id ? (
+                  <div className="flex flex-col gap-2">
+                    {BEWERK_VELDEN.map(({ key, placeholder }) => (
+                      <input
+                        key={key}
+                        value={bewerkForm[key]}
+                        onChange={(e) => setBewerkForm({ ...bewerkForm, [key]: e.target.value })}
+                        placeholder={placeholder}
+                        className={veldKlasse()}
+                      />
+                    ))}
+                    <div className="flex gap-2">
+                      <Knop onClick={() => opslaan(w.id)}>Opslaan</Knop>
+                      <Knop variant="secundair" onClick={() => setBewerkId(null)}>
+                        Annuleren
+                      </Knop>
+                    </div>
                   </div>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-display text-[21px] tracking-tight">{w.dialect_word}</span>
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          w.status === 'active' ? 'bg-maasgroen-zacht text-maasgroen-donker' : 'bg-zand text-inkt-mild'
+                        }`}
+                      >
+                        {w.status === 'active' ? 'Actief' : 'Vervallen'}
+                      </span>
+                    </div>
+                    <p className="text-inkt-mild">{w.dutch_meaning}</p>
+                    <p className="text-[13px] text-steen">
+                      Bijgewerkt {new Date(w.updated_at).toLocaleDateString('nl-NL')}
+                    </p>
+                    <div className="mt-1 flex gap-2">
+                      <Knop variant="secundair" onClick={() => beginBewerken(w)} className="min-h-9 px-4 text-sm">
+                        Bewerken
+                      </Knop>
+                      <Knop variant="secundair" onClick={() => togglenStatus(w)} className="min-h-9 px-4 text-sm">
+                        {w.status === 'active' ? 'Op vervallen zetten' : 'Activeren'}
+                      </Knop>
+                    </div>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       {totaal > PAGINA_GROOTTE && (
-        <div className="mt-4 flex items-center justify-between">
-          <button disabled={pagina === 0} onClick={() => setPagina(pagina - 1)} className="rounded border px-3 py-1 disabled:opacity-40">
+        <div className="flex items-center justify-between">
+          <Knop variant="secundair" disabled={pagina === 0} onClick={() => setPagina(pagina - 1)}>
             Vorige
-          </button>
-          <span className="text-sm text-gray-500">
+          </Knop>
+          <span className="text-sm text-steen">
             Pagina {pagina + 1} van {laatstePagina + 1}
           </span>
-          <button
-            disabled={pagina >= laatstePagina}
-            onClick={() => setPagina(pagina + 1)}
-            className="rounded border px-3 py-1 disabled:opacity-40"
-          >
+          <Knop variant="secundair" disabled={pagina >= laatstePagina} onClick={() => setPagina(pagina + 1)}>
             Volgende
-          </button>
+          </Knop>
         </div>
       )}
     </div>

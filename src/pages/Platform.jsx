@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import PlatformGuard from '../components/PlatformGuard'
 import { getDialectAanvragen, getAlleDialecten, keurDialectAanvraagGoed, wijsDialectAanvraagAf } from '../lib/platform'
+import Knop from '../components/ui/Knop'
 import Laden from '../components/Laden'
 
 /** Platform-beheerscherm: dialect-aanvragen beoordelen en overzicht van alle dialecten. */
@@ -61,66 +62,67 @@ export default function Platform() {
 
   return (
     <PlatformGuard>
-      <div>
-        <h1 className="text-2xl font-bold">Platform</h1>
+      <div className="flex flex-col gap-8">
+        <h1 className="font-display text-display-l font-semibold tracking-tight">Platform</h1>
 
-        <h2 className="mt-6 text-lg font-semibold">Dialect-aanvragen</h2>
-        <div className="mt-2 rounded bg-blue-50 p-3 text-sm text-gray-700">
-          <p>Bij goedkeuren wordt de aanvrager automatisch beheerder van het nieuwe dialect.</p>
-        </div>
-        {!aanvragen ? (
-          <Laden />
-        ) : aanvragen.length === 0 ? (
-          <p className="mt-2 text-gray-500">Geen openstaande dialect-aanvragen.</p>
-        ) : (
-          <ul className="mt-4 space-y-4">
-            {aanvragen.map((a) => (
-              <li key={a.id} className="rounded border p-3">
-                <div className="flex items-center justify-between gap-2 text-sm text-gray-500">
-                  <span>{new Date(a.created_at).toLocaleDateString('nl-NL')}</span>
-                </div>
-                <p className="mt-1 font-semibold">{a.name}</p>
-                {a.region && <p className="mt-1 text-sm text-gray-600">Regio: {a.region}</p>}
-                <p className="mt-1 text-sm text-gray-600">Motivatie: {a.motivation}</p>
-                <div className="mt-2 flex gap-2">
-                  <button
-                    disabled={bezig === a.id}
-                    onClick={() => goedkeuren(a)}
-                    className="rounded bg-emerald-700 px-3 py-1 text-sm font-semibold text-white disabled:opacity-50"
-                  >
-                    Goedkeuren
-                  </button>
-                  <button
-                    disabled={bezig === a.id}
-                    onClick={() => afwijzen(a)}
-                    className="rounded border px-3 py-1 text-sm disabled:opacity-50"
-                  >
-                    Afwijzen
-                  </button>
-                </div>
-                {fouten[a.id] && <p className="mt-2 text-sm text-red-700">{fouten[a.id]}</p>}
-              </li>
-            ))}
-          </ul>
-        )}
+        <section className="flex flex-col gap-4">
+          <h2 className="font-display text-xl font-semibold tracking-tight">Dialect-aanvragen</h2>
+          <div className="rounded-2xl bg-zand p-4 text-[15px] text-inkt-mild">
+            Bij goedkeuren wordt de aanvrager automatisch beheerder van het nieuwe dialect.
+          </div>
+          {!aanvragen ? (
+            <Laden />
+          ) : aanvragen.length === 0 ? (
+            <p className="text-inkt-mild">Geen openstaande dialect-aanvragen.</p>
+          ) : (
+            <ul className="flex flex-col gap-4">
+              {aanvragen.map((a) => (
+                <li key={a.id} className="rounded-kaart border border-zand-rand bg-white p-5 shadow-sm">
+                  <p className="text-[13px] text-steen">{new Date(a.created_at).toLocaleDateString('nl-NL')}</p>
+                  <p className="mt-1 font-display text-[21px] tracking-tight">{a.name}</p>
+                  {a.region && <p className="mt-1 text-[15px] text-inkt-mild">Regio: {a.region}</p>}
+                  <p className="mt-1 text-[15px] text-inkt-mild">Motivatie: {a.motivation}</p>
+                  <div className="mt-3 flex gap-2.5">
+                    <Knop disabled={bezig === a.id} onClick={() => goedkeuren(a)}>
+                      Goedkeuren
+                    </Knop>
+                    <Knop variant="secundair" disabled={bezig === a.id} onClick={() => afwijzen(a)}>
+                      Afwijzen
+                    </Knop>
+                  </div>
+                  {fouten[a.id] && <p className="mt-2 text-sm text-afgewezen-tekst">{fouten[a.id]}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-        <h2 className="mt-8 text-lg font-semibold">Dialecten</h2>
-        {!dialecten ? (
-          <Laden />
-        ) : (
-          <ul className="mt-4 space-y-2">
-            {dialecten.map((d) => (
-              <li key={d.id} className="rounded border p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold">{d.name}</span>
-                  <span className="text-sm text-gray-500">{d.status}</span>
+        <section className="flex flex-col gap-4">
+          <h2 className="font-display text-xl font-semibold tracking-tight">Dialecten</h2>
+          {!dialecten ? (
+            <Laden />
+          ) : (
+            <div className="overflow-hidden rounded-kaart border border-zand-rand bg-white">
+              <div className="grid grid-cols-[1.2fr_1fr_.8fr_.7fr] gap-4 bg-zand px-5 py-3 text-[13px] font-semibold tracking-[0.08em] text-steen uppercase">
+                <div>Naam</div>
+                <div>Slug</div>
+                <div>AI</div>
+                <div>Status</div>
+              </div>
+              {dialecten.map((d) => (
+                <div
+                  key={d.id}
+                  className="grid grid-cols-[1.2fr_1fr_.8fr_.7fr] items-center gap-4 border-t border-zand-rand px-5 py-3.5"
+                >
+                  <div className="font-display text-[19px] tracking-tight">{d.name}</div>
+                  <div className="text-[15px] text-inkt-mild">{d.slug}</div>
+                  <div className="text-[15px] text-inkt-mild">{d.ai_enabled ? 'aan' : 'uit'}</div>
+                  <div className="text-[15px] text-inkt-mild">{d.status}</div>
                 </div>
-                <p className="mt-1 text-sm text-gray-500">Slug: {d.slug}</p>
-                <p className="mt-1 text-sm text-gray-500">AI: {d.ai_enabled ? 'aan' : 'uit'}</p>
-              </li>
-            ))}
-          </ul>
-        )}
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </PlatformGuard>
   )

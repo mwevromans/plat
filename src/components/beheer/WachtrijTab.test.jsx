@@ -35,14 +35,14 @@ describe('WachtrijTab', () => {
     vraagAiConceptMock.mockResolvedValue({ draft: 'AI-concepttekst', model: 'claude-opus-5', kostenUsd: 0.01 })
 
     render(<WachtrijTab dialectId="d1" />)
-    await screen.findByText('hallo')
+    await screen.findAllByText('hallo') // kaart + detailpaneel tonen de bronzin allebei
 
-    const vinkje = screen.getByRole('checkbox')
-    expect(vinkje.checked).toBe(true)
+    const vinkje = screen.getByRole('switch')
+    expect(vinkje.getAttribute('aria-checked')).toBe('true')
 
     fireEvent.click(screen.getByText('AI-concept'))
 
     await waitFor(() => expect(screen.getByRole('textbox').value).toBe('AI-concepttekst'))
-    expect(vinkje.checked).toBe(false)
+    expect(vinkje.getAttribute('aria-checked')).toBe('false')
   })
 })

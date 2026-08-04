@@ -10,7 +10,11 @@ export default function BeheerGuard({ children }) {
   if (laden || rechtenLaden) return <Laden />
 
   if (!isBeheerderVan(dialect.id)) {
-    return <p className="p-4 text-red-700">Je bent geen beheerder van dit dialect.</p>
+    return (
+      <div className="rounded-kaart border border-afgewezen-zacht bg-white p-5 text-afgewezen-tekst shadow-sm">
+        Je bent geen beheerder van dit dialect.
+      </div>
+    )
   }
 
   return children
