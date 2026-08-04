@@ -53,7 +53,7 @@ export default function Beheer() {
             >
               {t.label}
               {t.key === 'wachtrij' && aantalWachtrij > 0 && (
-                <span className="rounded-full bg-klei px-2 py-0.5 text-xs font-semibold text-white">
+                <span className="rounded-full bg-klei px-2 py-0.5 text-[13px] font-semibold text-white">
                   {aantalWachtrij}
                 </span>
               )}
@@ -65,7 +65,7 @@ export default function Beheer() {
         <aside className="hidden w-[220px] flex-none flex-col gap-7 bg-maasgroen p-5 text-perkament md:flex">
           <div className="font-display text-2xl font-bold tracking-tight">
             Plat<span className="inline-block rotate-[4deg] text-klei-licht">!</span>
-            <span className="ml-2 align-middle text-xs font-semibold tracking-[0.12em] text-maasgroen-mist uppercase">
+            <span className="ml-2 align-middle text-[13px] font-semibold tracking-[0.12em] text-maasgroen-mist uppercase">
               Beheer
             </span>
           </div>

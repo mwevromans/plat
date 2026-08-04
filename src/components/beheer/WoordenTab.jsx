@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getAlleWoorden, maakWoord, updateWoord } from '../../lib/beheer'
 import { PAGINA_GROOTTE } from '../../lib/woorden'
+import { statusKleur } from '../../lib/status'
 import Knop from '../ui/Knop'
 import { veldKlasse } from '../ui/Veld'
 import Laden from '../Laden'
@@ -13,6 +14,29 @@ const BEWERK_VELDEN = [
   { key: 'exampleSentence', placeholder: 'Voorbeeldzin' },
   { key: 'partOfSpeech', placeholder: 'Woordsoort' },
 ]
+
+/**
+ * Woordstatus (active/deprecated) is geen aanvraagstatus, dus geen eigen entry
+ * in lib/status.js. Hergebruikt wel diezelfde kleursystematiek: actief krijgt
+ * exact de 'translated'-badgekleuren (groen); vervallen heeft geen bestaande
+ * badge-kleur — bewuste toevoeging binnen de bestaande tokens (zand-bg,
+ * steen-tekst/dot), geen nieuwe kleur.
+ */
+const WOORD_STATUS_KLEUR = {
+  active: statusKleur('translated'),
+  deprecated: { bg: 'bg-zand', tekst: 'text-steen', dot: 'bg-steen' },
+}
+
+/** Statuspil voor een woord (active/deprecated) — zelfde vorm als StatusBadge, met een eigen label. */
+function WoordStatusPil({ status }) {
+  const { bg, tekst, dot } = WOORD_STATUS_KLEUR[status] ?? WOORD_STATUS_KLEUR.deprecated
+  return (
+    <span className={`inline-flex items-center gap-[7px] rounded-full px-3 py-1.5 text-[13px] font-semibold ${bg} ${tekst}`}>
+      <span className={`h-[7px] w-[7px] rounded-full ${dot}`} />
+      {status === 'active' ? 'Actief' : 'Vervallen'}
+    </span>
+  )
+}
 
 /** Woorden-tab: overzicht (incl. deprecated), nieuw woord aanmaken, bewerken, status togglen. */
 export default function WoordenTab({ dialectId }) {
@@ -158,19 +182,13 @@ export default function WoordenTab({ dialectId }) {
                     <div className="text-inkt-mild">{w.dutch_meaning}</div>
                     <div className="text-[15px] text-steen">{new Date(w.updated_at).toLocaleDateString('nl-NL')}</div>
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                          w.status === 'active' ? 'bg-maasgroen-zacht text-maasgroen-donker' : 'bg-zand text-inkt-mild'
-                        }`}
-                      >
-                        {w.status === 'active' ? 'Actief' : 'Vervallen'}
-                      </span>
+                      <WoordStatusPil status={w.status} />
                     </div>
                     <div className="col-span-4 mt-2 flex gap-2">
-                      <Knop variant="secundair" onClick={() => beginBewerken(w)} className="min-h-9 px-4 text-sm">
+                      <Knop variant="secundair" onClick={() => beginBewerken(w)}>
                         Bewerken
                       </Knop>
-                      <Knop variant="secundair" onClick={() => togglenStatus(w)} className="min-h-9 px-4 text-sm">
+                      <Knop variant="secundair" onClick={() => togglenStatus(w)}>
                         {w.status === 'active' ? 'Op vervallen zetten' : 'Activeren'}
                       </Knop>
                     </div>
@@ -206,23 +224,17 @@ export default function WoordenTab({ dialectId }) {
                   <div className="flex flex-col gap-2">
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-display text-[21px] tracking-tight">{w.dialect_word}</span>
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                          w.status === 'active' ? 'bg-maasgroen-zacht text-maasgroen-donker' : 'bg-zand text-inkt-mild'
-                        }`}
-                      >
-                        {w.status === 'active' ? 'Actief' : 'Vervallen'}
-                      </span>
+                      <WoordStatusPil status={w.status} />
                     </div>
                     <p className="text-inkt-mild">{w.dutch_meaning}</p>
                     <p className="text-[13px] text-steen">
                       Bijgewerkt {new Date(w.updated_at).toLocaleDateString('nl-NL')}
                     </p>
                     <div className="mt-1 flex gap-2">
-                      <Knop variant="secundair" onClick={() => beginBewerken(w)} className="min-h-9 px-4 text-sm">
+                      <Knop variant="secundair" onClick={() => beginBewerken(w)}>
                         Bewerken
                       </Knop>
-                      <Knop variant="secundair" onClick={() => togglenStatus(w)} className="min-h-9 px-4 text-sm">
+                      <Knop variant="secundair" onClick={() => togglenStatus(w)}>
                         {w.status === 'active' ? 'Op vervallen zetten' : 'Activeren'}
                       </Knop>
                     </div>

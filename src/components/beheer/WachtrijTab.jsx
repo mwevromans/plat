@@ -191,14 +191,14 @@ export default function WachtrijTab({ dialectId, onAantalChange }) {
               <button
                 type="button"
                 onClick={() => overnemen(geselecteerd)}
-                className="min-h-11 cursor-pointer rounded-full bg-concept px-5 text-[15px] font-semibold text-white"
+                className="min-h-[48px] cursor-pointer rounded-full bg-concept px-5 text-[15px] font-semibold text-white"
               >
                 Overnemen in antwoord
               </button>
               <button
                 type="button"
                 onClick={() => verwerpen(geselecteerd.id)}
-                className="min-h-11 cursor-pointer rounded-full border-[1.5px] border-concept-rand px-5 text-[15px] font-semibold text-concept-tekst"
+                className="min-h-[48px] cursor-pointer rounded-full border-[1.5px] border-concept-rand px-5 text-[15px] font-semibold text-concept-tekst"
               >
                 Verwerpen
               </button>
@@ -216,7 +216,7 @@ export default function WachtrijTab({ dialectId, onAantalChange }) {
             onChange={(e) => zetConcept(geselecteerd.id, { tekst: e.target.value })}
             placeholder="Vertaling"
             rows={3}
-            className="w-full rounded-veld border-[1.5px] border-maasgroen bg-white p-5 font-display text-[28px] leading-tight text-inkt outline-none"
+            className="w-full rounded-veld border-[1.5px] border-maasgroen bg-white p-5 font-display text-[34px] leading-tight text-inkt outline-none"
           />
           {dialect.ai_enabled && (
             <Knop
