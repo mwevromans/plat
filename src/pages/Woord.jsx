@@ -41,7 +41,7 @@ export default function Woord() {
         >
           ← Woordenboek
         </Link>
-        <h1 className="font-display text-display-xl">{woord.dialect_word}</h1>
+        <h1 className="font-display text-display-xl font-semibold">{woord.dialect_word}</h1>
         <button
           type="button"
           disabled

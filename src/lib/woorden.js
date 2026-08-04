@@ -7,7 +7,7 @@ export const PAGINA_GROOTTE = 24
 export const getWoorden = (dialectId, pagina = 0) =>
   supabase
     .from('words')
-    .select('id, slug, dialect_word, dutch_meaning', { count: 'exact' })
+    .select('id, slug, dialect_word, dutch_meaning, part_of_speech', { count: 'exact' })
     .eq('dialect_id', dialectId)
     .eq('status', 'active')
     .order('dialect_word')
@@ -17,7 +17,7 @@ export const getWoorden = (dialectId, pagina = 0) =>
 export const getWoordenMetLetter = (dialectId, letter, pagina = 0) =>
   supabase
     .from('words')
-    .select('id, slug, dialect_word, dutch_meaning', { count: 'exact' })
+    .select('id, slug, dialect_word, dutch_meaning, part_of_speech', { count: 'exact' })
     .eq('dialect_id', dialectId)
     .eq('status', 'active')
     .ilike('dialect_word', `${letter}%`)

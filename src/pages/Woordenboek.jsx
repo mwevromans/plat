@@ -116,7 +116,7 @@ export default function Woordenboek() {
         <Laden />
       ) : woorden.length === 0 ? (
         <div className="flex flex-col items-center gap-3.5 py-10 text-center">
-          <p className={`font-display text-display-l ${EMPTY_TITEL}`}>Nog neet gevonge</p>
+          <p className={`font-display text-display-l font-semibold ${EMPTY_TITEL}`}>Nog neet gevonge</p>
           <p className="max-w-[26ch] text-[17px] text-inkt-mild">
             Dit woord staat er nog niet in. Vraag het aan — een kenner van het {dialect.name} kijkt ernaar.
           </p>
@@ -130,7 +130,10 @@ export default function Woordenboek() {
                 to={`/${dialect.slug}/woord/${w.slug}`}
                 className="flex flex-col gap-1.5 rounded-kaart border border-zand-rand bg-white p-5 shadow-sm hover:border-klei"
               >
-                <span className="font-display text-woord tracking-tight text-inkt">{w.dialect_word}</span>
+                <div className="flex items-baseline gap-2.5">
+                  <span className="font-display text-woord tracking-tight text-inkt">{w.dialect_word}</span>
+                  {w.part_of_speech && <span className="text-sm text-steen italic">{w.part_of_speech}</span>}
+                </div>
                 <MaasLijn className="h-2 w-[82px] text-klei" />
                 <p className="text-[17px] text-inkt-mild">{w.dutch_meaning}</p>
               </Link>
