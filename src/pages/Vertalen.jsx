@@ -1,10 +1,15 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { useDialect } from '../context/useDialect'
 import { maakAanvraag } from '../lib/aanvragen'
 import { stuurNotificatie } from '../lib/notificaties'
 import Laden from '../components/Laden'
+import MaasLijn from '../components/ui/MaasLijn'
+import Knop from '../components/ui/Knop'
+import Toggle from '../components/ui/Toggle'
+import { veldKlasse } from '../components/ui/Veld'
+
+const PUBLIEK_LABEL = 'Mag in de publieke vertaalgeschiedenis'
 
 export default function Vertalen() {
   const { user, laden } = useAuth()
@@ -33,58 +38,72 @@ export default function Vertalen() {
 
   if (!user) {
     return (
-      <div>
-        <h1 className="text-2xl font-bold">Laat iets vertalen</h1>
-        <p className="mt-2">Log in om een vertaalaanvraag in te sturen.</p>
-        <Link to="/inloggen" className="mt-4 inline-block underline">Inloggen</Link>
+      <div className="rounded-kaart border border-zand-rand bg-white p-6 shadow-sm">
+        <h1 className="font-display text-display-l font-semibold tracking-tight">Laat iets vertalen</h1>
+        <p className="mt-2 text-inkt-mild">Log in om een vertaalaanvraag in te sturen.</p>
+        <Knop as="Link" to="/inloggen" className="mt-4">
+          Inloggen
+        </Knop>
       </div>
     )
   }
 
   if (status === 'verstuurd') {
     return (
-      <div>
-        <h1 className="text-2xl font-bold">Aanvraag verstuurd</h1>
-        <p className="mt-2">Je aanvraag staat in de wachtrij. Je krijgt bericht zodra hij vertaald is.</p>
-        <Link to="/mijn-aanvragen" className="mt-4 inline-block underline">Bekijk mijn aanvragen</Link>
+      <div className="flex flex-col items-center gap-4 px-6 py-14 text-center">
+        {/* 42px staat niet in de display-schaal (dichtstbij: display-l 34px) — arbitrary value volgens brief. */}
+        <h1 className="font-display text-[42px] font-semibold leading-tight text-maasgroen">’t Is onderweg</h1>
+        <MaasLijn className="h-4 w-[170px] text-klei" />
+        <p className="max-w-[28ch] text-lg text-inkt-mild">
+          Je aanvraag staat in de wachtrij. Je krijgt bericht zodra hij vertaald is.
+        </p>
+        <Knop as="Link" to="/mijn-aanvragen" className="mt-1.5">
+          Bekijk mijn aanvragen
+        </Knop>
       </div>
     )
   }
 
   return (
-    <form onSubmit={versturen}>
-      <h1 className="text-2xl font-bold">Laat iets vertalen naar het {dialect.name}</h1>
-      <textarea
-        required
-        value={sourceText}
-        onChange={(e) => setSourceText(e.target.value)}
-        placeholder="Welke tekst wil je vertaald hebben?"
-        rows={4}
-        className="mt-4 w-full rounded border p-2"
-      />
-      <textarea
-        value={contextNote}
-        onChange={(e) => setContextNote(e.target.value)}
-        placeholder="Extra context (optioneel)"
-        rows={2}
-        className="mt-3 w-full rounded border p-2"
-      />
-      <label className="mt-3 flex items-center gap-2">
-        <input
-          type="checkbox"
-          checked={isPublic}
-          onChange={(e) => setIsPublic(e.target.checked)}
+    <form onSubmit={versturen} className="flex flex-col gap-4">
+      <h1 className="font-display text-display-l font-semibold tracking-tight">
+        Laat iets vertalen naar het {dialect.name}
+      </h1>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="sourceText" className="text-[15px] font-semibold text-inkt-zacht">
+          Tekst
+        </label>
+        <textarea
+          id="sourceText"
+          required
+          value={sourceText}
+          onChange={(e) => setSourceText(e.target.value)}
+          placeholder="Welke tekst wil je vertaald hebben?"
+          rows={4}
+          className={veldKlasse({ className: 'resize-none' })}
         />
-        Mag in de publieke historie
-      </label>
-      <button
-        type="submit"
-        disabled={status === 'bezig'}
-        className="mt-4 rounded bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-50"
-      >
+      </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="contextNote" className="text-[15px] font-semibold text-inkt-zacht">
+          Context <span className="font-normal text-steen">— optioneel</span>
+        </label>
+        <textarea
+          id="contextNote"
+          value={contextNote}
+          onChange={(e) => setContextNote(e.target.value)}
+          placeholder="Tegen wie zeg je het? Waarvoor?"
+          rows={2}
+          className={veldKlasse({ className: 'resize-none' })}
+        />
+      </div>
+      <div className="flex items-center gap-3.5 rounded-2xl bg-zand px-4 py-3.5">
+        <Toggle checked={isPublic} onChange={setIsPublic} label={PUBLIEK_LABEL} />
+        <span className="text-base text-inkt-zacht">{PUBLIEK_LABEL}</span>
+      </div>
+      <Knop type="submit" groot disabled={status === 'bezig'}>
         {status === 'bezig' ? 'Versturen…' : 'Versturen'}
-      </button>
-      {status === 'fout' && <p className="mt-2 text-red-700">Versturen mislukt, probeer het opnieuw.</p>}
+      </Knop>
+      {status === 'fout' && <p className="text-afgewezen-tekst">Versturen mislukt, probeer het opnieuw.</p>}
     </form>
   )
 }

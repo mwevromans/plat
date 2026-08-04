@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { maakDialectAanvraag, getMijnDialectAanvragen } from '../lib/dialectAanvragen'
-import { statusLabel, statusKleur } from '../lib/status'
+import StatusBadge from '../components/ui/StatusBadge'
+import Knop from '../components/ui/Knop'
+import { veldKlasse } from '../components/ui/Veld'
 import Laden from '../components/Laden'
 
 export default function DialectAanvragen() {
@@ -42,78 +43,90 @@ export default function DialectAanvragen() {
 
   if (!user) {
     return (
-      <div>
-        <h1 className="text-2xl font-bold">Dialect aanvragen</h1>
-        <p className="mt-2">Log in om een nieuw dialect aan te vragen.</p>
-        <Link to="/inloggen" className="mt-4 inline-block underline">Inloggen</Link>
+      <div className="rounded-kaart border border-zand-rand bg-white p-6 shadow-sm">
+        <h1 className="font-display text-display-l font-semibold tracking-tight">Dialect aanvragen</h1>
+        <p className="mt-2 text-inkt-mild">Log in om een nieuw dialect aan te vragen.</p>
+        <Knop as="Link" to="/inloggen" className="mt-4">
+          Inloggen
+        </Knop>
       </div>
     )
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold">Dialect aanvragen</h1>
+    <div className="flex flex-col gap-4">
+      <h1 className="font-display text-display-l font-semibold tracking-tight">Dialect aanvragen</h1>
 
       {status === 'verstuurd' ? (
-        <div className="mt-4 rounded bg-emerald-50 p-3 text-emerald-800">
+        <div className="rounded-2xl bg-maasgroen-zacht p-4 text-maasgroen-donker">
           <p>Je aanvraag is verstuurd. We nemen contact op zodra je aanvraag beoordeeld is.</p>
         </div>
       ) : (
-        <form onSubmit={versturen} className="mt-4">
-          <input
-            required
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Naam van het dialect"
-            className="w-full rounded border p-2"
-          />
-          <input
-            type="text"
-            value={region}
-            onChange={(e) => setRegion(e.target.value)}
-            placeholder="Regio (optioneel)"
-            className="mt-3 w-full rounded border p-2"
-          />
-          <textarea
-            required
-            value={motivation}
-            onChange={(e) => setMotivation(e.target.value)}
-            placeholder="Waarom zou dit dialect toegevoegd moeten worden, en wil je zelf beheerder worden?"
-            rows={4}
-            className="mt-3 w-full rounded border p-2"
-          />
-          <button
-            type="submit"
-            disabled={status === 'bezig'}
-            className="mt-4 rounded bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-50"
-          >
+        <form onSubmit={versturen} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="dialectNaam" className="text-[15px] font-semibold text-inkt-zacht">
+              Naam van het dialect
+            </label>
+            <input
+              id="dialectNaam"
+              required
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="bijv. 'Baarlos'"
+              className={veldKlasse()}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="regio" className="text-[15px] font-semibold text-inkt-zacht">
+              Regio <span className="font-normal text-steen">— optioneel</span>
+            </label>
+            <input
+              id="regio"
+              type="text"
+              value={region}
+              onChange={(e) => setRegion(e.target.value)}
+              placeholder="bijv. 'Baarlo, Noord-Limburg'"
+              className={veldKlasse()}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="motivatie" className="text-[15px] font-semibold text-inkt-zacht">
+              Motivatie
+            </label>
+            <textarea
+              id="motivatie"
+              required
+              value={motivation}
+              onChange={(e) => setMotivation(e.target.value)}
+              placeholder="Waarom zou dit dialect toegevoegd moeten worden, en wil je zelf beheerder worden?"
+              rows={4}
+              className={veldKlasse({ className: 'resize-none' })}
+            />
+          </div>
+          <Knop type="submit" groot disabled={status === 'bezig'}>
             {status === 'bezig' ? 'Versturen…' : 'Versturen'}
-          </button>
-          {status === 'fout' && <p className="mt-2 text-red-700">Versturen mislukt, probeer het opnieuw.</p>}
+          </Knop>
+          {status === 'fout' && <p className="text-afgewezen-tekst">Versturen mislukt, probeer het opnieuw.</p>}
         </form>
       )}
 
-      <h2 className="mt-8 text-lg font-semibold">Mijn dialect-aanvragen</h2>
+      <h2 className="mt-4 font-display text-xl font-semibold tracking-tight">Mijn dialect-aanvragen</h2>
       {!aanvragen ? (
         <Laden />
       ) : aanvragen.length === 0 ? (
-        <p className="mt-2 text-gray-500">Je hebt nog geen dialect-aanvragen ingestuurd.</p>
+        <p className="text-inkt-mild">Je hebt nog geen dialect-aanvragen ingestuurd.</p>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="flex flex-col gap-3.5">
           {aanvragen.map((a) => (
-            <li key={a.id} className="rounded border p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold">{a.name}</span>
-                <span
-                  className={`rounded px-2 py-0.5 text-xs font-semibold ${statusKleur(a.status).bg} ${statusKleur(a.status).tekst}`}
-                >
-                  {statusLabel(a.status)}
-                </span>
+            <li key={a.id} className="flex flex-col gap-3 rounded-kaart border border-zand-rand bg-white p-5 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-lg font-semibold text-inkt-zacht">{a.name}</span>
+                <StatusBadge status={a.status} />
               </div>
-              {a.region && <p className="mt-1 text-sm text-gray-500">{a.region}</p>}
+              {a.region && <p className="text-[15px] text-steen">{a.region}</p>}
               {a.status === 'rejected' && a.rejection_reason && (
-                <p className="mt-2 text-sm text-red-700">Reden: {a.rejection_reason}</p>
+                <p className="text-[15px] text-afgewezen-tekst">Reden: {a.rejection_reason}</p>
               )}
             </li>
           ))}
