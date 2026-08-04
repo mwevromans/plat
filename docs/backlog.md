@@ -10,7 +10,6 @@ Bijgewerkt: 2026-08-04. Volgorde = grofweg prioriteit.
 
 ## Functioneel vervolgwerk
 - [ ] Push-notificaties (FCM/APNs; last-man-out-opzet herbruikbaar)
-- [ ] E-mail "dialect goedgekeurd" (nieuw notificatietype, B4.5)
 - [ ] Native builds + store-submission (stappenplan: docs/native-app.md)
 - [ ] AI-concept zichtbaar voor aanvragers ("concept, nog niet gecontroleerd") — spec-fase na testmodus
 - [ ] Datamodel-uitbreidingen uit design: IPA, audio, tags, "Woord van de dag", "beantwoord door", concept-opslaan in beheer (weggelaten in design-sprint, B7.2)
@@ -20,6 +19,5 @@ Bijgewerkt: 2026-08-04. Volgorde = grofweg prioriteit.
 - [ ] `rejection_reason` bij dialect_requests-insert vullbaar (cosmetisch; toekomstige migratie)
 - [ ] window.prompt voor afwijsredenen vervangen door nette modal (kan in design-vervolg)
 - [ ] Fouten van compensatie-deletes in platform.js rapporteren
-- [ ] api/notificatie.js eigen testinfra
 - [ ] Sonnet-5-introprijs niet in AI-prijstabel (indicatief)
 - [ ] Beheer-tab verschijnt pas na herladen voor verse beheerder

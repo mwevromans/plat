@@ -2,7 +2,7 @@
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY (optioneel: zonder key wordt gelogd en geskipt, B2.3), MAIL_VAN (default onboarding@resend.dev, B2.4)
 import { createClient } from '@supabase/supabase-js'
 
-const TYPES = new Set(['nieuwe_aanvraag', 'aanvraag_vertaald', 'aanvraag_afgewezen'])
+const TYPES = new Set(['nieuwe_aanvraag', 'aanvraag_vertaald', 'aanvraag_afgewezen', 'dialect_goedgekeurd'])
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ fout: 'alleen POST' })
@@ -16,6 +16,34 @@ export default async function handler(req, res) {
 
   const { data: { user }, error: userError } = await supabase.auth.getUser(token)
   if (userError || !user) return res.status(401).json({ fout: 'niet ingelogd' })
+
+  const site = process.env.SITE_URL || 'https://plat-navy.vercel.app'
+
+  // dialect_goedgekeurd werkt op dialect_requests (B4.5): alleen platform-admins
+  // (die keuren goed) mogen deze triggeren; de aanvrager krijgt de mail.
+  if (type === 'dialect_goedgekeurd') {
+    const { data: aanvraag, error } = await supabase
+      .from('dialect_requests')
+      .select('id, requester_id, status, name, dialects(name, slug)')
+      .eq('id', aanvraagId)
+      .single()
+    if (error || !aanvraag) return res.status(404).json({ fout: 'aanvraag niet gevonden' })
+
+    const { data: platformAdmin } = await supabase
+      .from('platform_admins').select('user_id').eq('user_id', user.id).maybeSingle()
+    if (!platformAdmin) return res.status(403).json({ fout: 'geen toegang' })
+
+    if (aanvraag.status !== 'approved') return res.status(409).json({ fout: 'aanvraag is niet goedgekeurd' })
+    if (!aanvraag.requester_id) return res.status(200).json({ verstuurd: 0, reden: 'geen aanvrager bekend' })
+
+    const aan = []
+    const { data } = await supabase.auth.admin.getUserById(aanvraag.requester_id)
+    if (data?.user?.email) aan.push(data.user.email)
+
+    const onderwerp = `Je dialect is goedgekeurd (${aanvraag.name})`
+    const tekst = `Je aanvraag voor het dialect "${aanvraag.name}" is goedgekeurd — je bent nu beheerder.\n\nAan de slag: ${site}/${aanvraag.dialects?.slug ?? ''}/beheer`
+    return verstuur(res, aan, onderwerp, tekst)
+  }
 
   // Server-side waarheid: aanvraag + dialect ophalen; client-input is alleen een verwijzing.
   const { data: aanvraag, error } = await supabase
@@ -37,7 +65,6 @@ export default async function handler(req, res) {
   }
 
   let aan = [], onderwerp, tekst
-  const site = process.env.SITE_URL || 'https://plat-navy.vercel.app'
 
   if (type === 'nieuwe_aanvraag') {
     if (aanvraag.status !== 'pending') return res.status(409).json({ fout: 'aanvraag is niet pending' })
@@ -65,9 +92,14 @@ export default async function handler(req, res) {
     }
   }
 
+  return verstuur(res, aan, onderwerp, tekst)
+}
+
+/** Gedeelde verzend-afsluiting: skipt netjes zonder ontvangers of RESEND_API_KEY (B2.3). */
+async function verstuur(res, aan, onderwerp, tekst) {
   if (aan.length === 0) return res.status(200).json({ verstuurd: 0, reden: 'geen ontvangers' })
   if (!process.env.RESEND_API_KEY) {
-    console.log(`[notificatie] RESEND_API_KEY ontbreekt — zou sturen: ${type} → ${aan.join(', ')}`)
+    console.log(`[notificatie] RESEND_API_KEY ontbreekt — zou sturen: "${onderwerp}" → ${aan.join(', ')}`)
     return res.status(200).json({ verstuurd: 0, reden: 'geen RESEND_API_KEY' })
   }
 

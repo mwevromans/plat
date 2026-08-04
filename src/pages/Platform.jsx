@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import PlatformGuard from '../components/PlatformGuard'
 import { getDialectAanvragen, getAlleDialecten, keurDialectAanvraagGoed, wijsDialectAanvraagAf } from '../lib/platform'
+import { stuurNotificatie } from '../lib/notificaties'
 import Knop from '../components/ui/Knop'
 import Laden from '../components/Laden'
 
@@ -43,6 +44,7 @@ export default function Platform() {
       setFouten((f) => ({ ...f, [aanvraag.id]: error.message ?? 'Goedkeuren mislukt.' }))
       return
     }
+    stuurNotificatie('dialect_goedgekeurd', aanvraag.id)
     await Promise.all([laadAanvragen(), laadDialecten()])
   }
 
