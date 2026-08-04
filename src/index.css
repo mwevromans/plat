@@ -1,1 +1,87 @@
 @import 'tailwindcss';
+
+/* Fonts (self-hosted @fontsource, ná tailwindcss zodat de theme de families kan gebruiken) */
+@import '@fontsource/petrona/400.css';
+@import '@fontsource/petrona/400-italic.css';
+@import '@fontsource/petrona/500.css';
+@import '@fontsource/petrona/500-italic.css';
+@import '@fontsource/petrona/600.css';
+@import '@fontsource/petrona/600-italic.css';
+@import '@fontsource/petrona/700.css';
+@import '@fontsource/petrona/700-italic.css';
+@import '@fontsource/instrument-sans/400.css';
+@import '@fontsource/instrument-sans/500.css';
+@import '@fontsource/instrument-sans/600.css';
+
+/* Plat! design tokens — Tailwind CSS v4 */
+
+@theme {
+  /* Kleuren */
+  --color-maasgroen: #14544E;
+  --color-maasgroen-donker: #0E403B;
+  --color-maasgroen-zacht: #DDEAE5;   /* badge-bg vertaald/goedgekeurd */
+  --color-maasgroen-mist: #9CC0BA;    /* subtekst op maasgroen */
+  --color-klei: #C8722F;              /* accent: lijnen, dots, logo-! (nooit knopvlak) */
+  --color-klei-tekst: #9C531D;        /* klei als tekst op licht (AA) */
+  --color-klei-licht: #E5A063;        /* klei op donkere vlakken */
+  --color-klei-zacht: #F5E7D3;        /* badge-bg in behandeling */
+  --color-inkt: #201D19;
+  --color-inkt-zacht: #3D3830;
+  --color-inkt-mild: #5C5548;
+  --color-steen: #8A7F6C;             /* labels, metadata */
+  --color-perkament: #FBF7EF;         /* app-achtergrond */
+  --color-zand: #EFE6D6;              /* vlakken, chips, infoblokken */
+  --color-zand-rand: #E7DECB;         /* kaartranden */
+  --color-veld-rand: #DCD2BE;         /* input-randen */
+  --color-concept: #6B5EA8;           /* AI-concept, alleen beheer */
+  --color-concept-tekst: #4B3F86;
+  --color-concept-zacht: #E9E5F5;
+  --color-concept-rand: #C7BEE6;
+  --color-afgewezen: #B4514E;
+  --color-afgewezen-tekst: #8C2B1F;
+  --color-afgewezen-zacht: #F7DEDA;
+
+  /* Typografie */
+  --font-display: "Petrona", Georgia, serif;          /* display + AL het dialect */
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+
+  --text-display-xl: 3.5rem;   /* 56px — dialectwoord op detail */
+  --text-display-xl--line-height: 1.05;
+  --text-display-l: 2.125rem;  /* 34px — paginatitels */
+  --text-display-l--line-height: 1.1;
+  --text-woord: 1.75rem;       /* 28px — dialectwoord op kaart */
+  --text-woord--line-height: 1.1;
+  --text-body-l: 1.125rem;     /* 18px */
+  --text-body-l--line-height: 1.55;
+
+  /* Radius */
+  --radius-veld: 14px;
+  --radius-kaart: 20px;
+
+  /* Schaduwen */
+  --shadow-sm: 0 1px 2px rgba(32, 29, 25, 0.06);
+  --shadow-md: 0 8px 24px -12px rgba(32, 29, 25, 0.22);
+}
+
+/* Basis */
+@layer base {
+  body {
+    background-color: var(--color-perkament);
+    color: var(--color-inkt);
+    font-family: var(--font-sans);
+    font-size: 1rem; /* nooit kleiner */
+  }
+  a { color: var(--color-maasgroen); }
+  a:hover { color: var(--color-klei-tekst); }
+  :focus-visible {
+    outline: 3px solid rgba(200, 114, 47, 0.35);
+    outline-offset: 2px;
+  }
+  ::selection { background: #F0D9B5; }
+}
+
+/* Paginatransitie */
+@keyframes platfade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
