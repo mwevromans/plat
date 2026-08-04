@@ -108,6 +108,19 @@ describe('keurDialectAanvraagGoed', () => {
     expect(error).toEqual({ message: 'admin-insert mislukt' })
   })
 
+  it('rapporteert het dialect-id als de compensatie-delete na een mislukte dialect_admins-insert zelf faalt', async () => {
+    const dialectChain = maakInsertSingleChain({ data: dialect, error: null })
+    const adminChain = maakInsertChain({ error: { message: 'admin-insert mislukt' } })
+    const deleteChain = maakDeleteChain({ error: { message: 'delete mislukt' } })
+    fromMock.mockReturnValueOnce(dialectChain).mockReturnValueOnce(adminChain).mockReturnValueOnce(deleteChain)
+
+    const { error } = await keurDialectAanvraagGoed(aanvraag)
+
+    expect(error.message).toContain('admin-insert mislukt')
+    expect(error.message).toContain('dialect-1')
+    expect(error.message).toContain('handmatig')
+  })
+
   it('verwijdert dialect_admins én dialect (dubbele compensatie) als de aanvraag al is afgehandeld (0 rijen)', async () => {
     const dialectChain = maakInsertSingleChain({ data: dialect, error: null })
     const adminChain = maakInsertChain({ error: null })

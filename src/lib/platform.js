@@ -66,7 +66,14 @@ export async function keurDialectAanvraagGoed(aanvraag) {
     .insert({ dialect_id: dialect.id, user_id: aanvraag.requester_id, role: 'beheerder' })
 
   if (adminError) {
-    await supabase.from('dialects').delete().eq('id', dialect.id)
+    const { error: deleteError } = await supabase.from('dialects').delete().eq('id', dialect.id)
+    if (deleteError) {
+      return {
+        error: {
+          message: `Beheerder maken is mislukt (${adminError.message}) én het aangemaakte dialect (id: ${dialect.id}) kon niet automatisch worden opgeruimd. Vraag een beheerder om dialect ${dialect.id} handmatig te verwijderen.`,
+        },
+      }
+    }
     return { error: adminError }
   }
 

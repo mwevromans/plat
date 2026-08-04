@@ -18,6 +18,5 @@ Bijgewerkt: 2026-08-04. Volgorde = grofweg prioriteit.
 - [ ] Magic-link smoke-test op web na fase-5 trailing-slash-wijziging
 - [ ] `rejection_reason` bij dialect_requests-insert vullbaar (cosmetisch; toekomstige migratie)
 - [ ] window.prompt voor afwijsredenen vervangen door nette modal (kan in design-vervolg)
-- [ ] Fouten van compensatie-deletes in platform.js rapporteren
 - [ ] Sonnet-5-introprijs niet in AI-prijstabel (indicatief)
 - [ ] Beheer-tab verschijnt pas na herladen voor verse beheerder
