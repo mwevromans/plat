@@ -40,7 +40,7 @@ export default function Layout() {
       <main key={pathname} className="mx-auto w-full max-w-5xl flex-1 animate-[platfade_0.25s_ease] p-4">
         <Outlet />
       </main>
-      <footer className="border-t border-zand-rand p-3 text-center text-xs text-steen">
+      <footer className="border-t border-zand-rand p-3 text-center text-[13px] text-steen">
         Plat! v{__APP_VERSION__}
       </footer>
     </div>
