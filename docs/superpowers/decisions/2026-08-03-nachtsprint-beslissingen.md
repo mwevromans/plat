@@ -54,6 +54,15 @@ Mark gaf opdracht om fases 2–5 zelfstandig door te bouwen ("go for it"), met d
 - **B4.5** Geen e-mailnotificatie "dialect goedgekeurd" in deze sprint (vergt nieuw notificatietype); aanvrager ziet de status in-app bij zijn aanvragen. Vervolgpunt.
 - **B5.3** Bundle-id placeholder `nl.vroompies.plat` (naar Ko-fi-naam vroompies; Plat! heeft nog geen eigen domein). LET OP: vóór de eerste store-submission nog wijzigbaar, daarna definitief — expliciet ter beslissing aan Mark voorgelegd in de eindpresentatie.
 
+## Vervolgsessie 2026-08-04 (middag) — backlog-punten
+
+Mark vroeg zelfstandig door te gaan waar de (afgeronde) design-sprint stopte; opgepakt: de vier backlog-punten die geen gebruikersactie vergen. Versie 0.7.0.
+
+- **B8.1** E-mail "dialect goedgekeurd" (B4.5): nieuw type `dialect_goedgekeurd` in `api/notificatie.js`, te triggeren door platform-admins (die keuren goed), mail naar de aanvrager met beheer-link; status moet `approved` zijn. Meteen testinfra voor de hele handler toegevoegd (mock supabase + Resend) — dekte ook het losse backlog-punt.
+- **B8.2** `window.prompt` voor afwijsredenen vervangen door gedeelde `AfwijsModal` (wachtrij, inzendingen, platform). Lege reden blijft toegestaan (zelfde semantiek als de oude prompt → "geen reden opgegeven" in de mail).
+- **B8.3** Verse-beheerder-bug: beheerrechten worden nu stil ververst bij venster-focus/visibilitychange, gethrottled op 1×/minuut, zonder rechtenLaden-flikkering. Motivering: eenvoudigste oplossing zonder realtime-subscription.
+- **B8.4** Compensatie-delete-fout in `keurDialectAanvraagGoed` (adminError-pad) wordt nu gerapporteerd met dialect-id, zelfde patroon als de dubbele-compensatiepaden.
+
 ## Design-sprint 2026-08-04
 
 - **B7.1** (Mark akkoord) Twee additieve queries toegestaan voor het design: letterfilter-prefixquery + woordenaantal-count op home. Bestaande queries onaangeraakt.
