@@ -3,6 +3,7 @@ import PlatformGuard from '../components/PlatformGuard'
 import { getDialectAanvragen, getAlleDialecten, keurDialectAanvraagGoed, wijsDialectAanvraagAf } from '../lib/platform'
 import { stuurNotificatie } from '../lib/notificaties'
 import Knop from '../components/ui/Knop'
+import AfwijsModal from '../components/ui/AfwijsModal'
 import Laden from '../components/Laden'
 
 /** Platform-beheerscherm: dialect-aanvragen beoordelen en overzicht van alle dialecten. */
@@ -11,6 +12,7 @@ export default function Platform() {
   const [dialecten, setDialecten] = useState(null)
   const [fouten, setFouten] = useState({})
   const [bezig, setBezig] = useState(null)
+  const [afTeWijzen, setAfTeWijzen] = useState(null)
 
   const laadAanvragen = async () => {
     const { data } = await getDialectAanvragen()
@@ -48,9 +50,7 @@ export default function Platform() {
     await Promise.all([laadAanvragen(), laadDialecten()])
   }
 
-  async function afwijzen(aanvraag) {
-    const reden = window.prompt('Reden voor afwijzing?')
-    if (reden === null) return
+  async function afwijzen(aanvraag, reden) {
     setBezig(aanvraag.id)
     setFouten((f) => ({ ...f, [aanvraag.id]: '' }))
     const { error } = await wijsDialectAanvraagAf(aanvraag.id, reden)
@@ -88,7 +88,7 @@ export default function Platform() {
                     <Knop disabled={bezig === a.id} onClick={() => goedkeuren(a)}>
                       Goedkeuren
                     </Knop>
-                    <Knop variant="secundair" disabled={bezig === a.id} onClick={() => afwijzen(a)}>
+                    <Knop variant="secundair" disabled={bezig === a.id} onClick={() => setAfTeWijzen(a)}>
                       Afwijzen
                     </Knop>
                   </div>
@@ -125,6 +125,17 @@ export default function Platform() {
             </div>
           )}
         </section>
+
+        {afTeWijzen && (
+          <AfwijsModal
+            onSluit={() => setAfTeWijzen(null)}
+            onBevestig={(reden) => {
+              const aanvraag = afTeWijzen
+              setAfTeWijzen(null)
+              afwijzen(aanvraag, reden)
+            }}
+          />
+        )}
       </div>
     </PlatformGuard>
   )

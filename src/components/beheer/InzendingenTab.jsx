@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getInzendingen, keurInzendingGoed, wijsInzendingAf } from '../../lib/beheer'
 import Knop from '../ui/Knop'
 import { veldKlasse } from '../ui/Veld'
+import AfwijsModal from '../ui/AfwijsModal'
 import Laden from '../Laden'
 
 /** Inzendingen-tab: pending woordinzendingen goedkeuren (met voorgevuld formulier) of afwijzen. */
@@ -10,6 +11,7 @@ export default function InzendingenTab({ dialectId }) {
   const [formulieren, setFormulieren] = useState({}) // inzending-id -> formuliervelden
   const [fouten, setFouten] = useState({})
   const [bezig, setBezig] = useState(null)
+  const [afTeWijzen, setAfTeWijzen] = useState(null)
 
   const laadInzendingen = async () => {
     const { data } = await getInzendingen(dialectId)
@@ -60,9 +62,7 @@ export default function InzendingenTab({ dialectId }) {
     await laadInzendingen()
   }
 
-  async function afwijzen(inzending) {
-    const reden = window.prompt('Reden voor afwijzing?')
-    if (reden === null) return
+  async function afwijzen(inzending, reden) {
     setBezig(inzending.id)
     await wijsInzendingAf(inzending.id, reden)
     setBezig(null)
@@ -76,6 +76,7 @@ export default function InzendingenTab({ dialectId }) {
   }
 
   return (
+    <>
     <ul className="mt-4 flex flex-col gap-4">
       {inzendingen.map((i) => {
         const formulier = formulierVoor(i)
@@ -118,7 +119,7 @@ export default function InzendingenTab({ dialectId }) {
               <Knop disabled={bezig === i.id} onClick={() => goedkeuren(i)}>
                 Goedkeuren
               </Knop>
-              <Knop variant="secundair" disabled={bezig === i.id} onClick={() => afwijzen(i)}>
+              <Knop variant="secundair" disabled={bezig === i.id} onClick={() => setAfTeWijzen(i)}>
                 Afwijzen
               </Knop>
             </div>
@@ -127,5 +128,17 @@ export default function InzendingenTab({ dialectId }) {
         )
       })}
     </ul>
+
+    {afTeWijzen && (
+      <AfwijsModal
+        onSluit={() => setAfTeWijzen(null)}
+        onBevestig={(reden) => {
+          const inzending = afTeWijzen
+          setAfTeWijzen(null)
+          afwijzen(inzending, reden)
+        }}
+      />
+    )}
+    </>
   )
 }

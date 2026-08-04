@@ -7,6 +7,7 @@ import { vraagAiConcept } from '../../lib/ai'
 import Knop from '../ui/Knop'
 import Toggle from '../ui/Toggle'
 import StatusBadge from '../ui/StatusBadge'
+import AfwijsModal from '../ui/AfwijsModal'
 import Laden from '../Laden'
 
 /**
@@ -31,6 +32,7 @@ export default function WachtrijTab({ dialectId, onAantalChange }) {
   const [verworpen, setVerworpen] = useState({}) // aanvraag-id -> AI-voorstelkader verborgen
   const [fouten, setFouten] = useState({})
   const [bezig, setBezig] = useState(null)
+  const [afTeWijzen, setAfTeWijzen] = useState(null)
   const [aiBezig, setAiBezig] = useState(null)
 
   const laadWachtrij = async () => {
@@ -106,9 +108,7 @@ export default function WachtrijTab({ dialectId, onAantalChange }) {
     await laadWachtrij()
   }
 
-  async function afwijzen(aanvraag) {
-    const reden = window.prompt('Reden voor afwijzing?')
-    if (reden === null) return
+  async function afwijzen(aanvraag, reden) {
     setBezig(aanvraag.id)
     setFouten((f) => ({ ...f, [aanvraag.id]: '' }))
     const { error } = await wijsAanvraagAf(aanvraag.id, reden)
@@ -248,13 +248,24 @@ export default function WachtrijTab({ dialectId, onAantalChange }) {
           <Knop
             variant="secundair"
             disabled={bezig === geselecteerd.id || aiBezig === geselecteerd.id}
-            onClick={() => afwijzen(geselecteerd)}
+            onClick={() => setAfTeWijzen(geselecteerd)}
           >
             Afwijzen
           </Knop>
         </div>
         {fouten[geselecteerd.id] && <p className="text-sm text-afgewezen-tekst">{fouten[geselecteerd.id]}</p>}
       </div>
+
+      {afTeWijzen && (
+        <AfwijsModal
+          onSluit={() => setAfTeWijzen(null)}
+          onBevestig={(reden) => {
+            const aanvraag = afTeWijzen
+            setAfTeWijzen(null)
+            afwijzen(aanvraag, reden)
+          }}
+        />
+      )}
     </div>
   )
 }
