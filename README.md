@@ -17,6 +17,13 @@ Woordenboek en vertaalapp voor dialecten — te beginnen met het Kessels.
 
 Spec: `docs/superpowers/specs/2026-08-01-plat-dialect-app-design.md`
 
+## Design
+
+Visuele identiteit (Kessels-editie: Petrona voor dialect, Instrument Sans voor
+interface, de Maaslijn als signatuur-motief) is geïmplementeerd volgens de
+handoff in `docs/design_handoff_plat/README.md` (design tokens, componenten,
+acceptatiecriteria).
+
 ## Tech stack
 
 React 19 + Vite + Tailwind v4 · Supabase (Postgres, RLS, magic-link auth) ·

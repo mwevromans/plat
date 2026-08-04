@@ -13,7 +13,7 @@ const TABS = [
 const TAB_INACTIEF = 'text-[#9A9081]'
 
 const tabbarKlasse = ({ isActive }) =>
-  `flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
+  `flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[13px] font-semibold ${
     isActive ? 'text-maasgroen' : TAB_INACTIEF
   }`
 
