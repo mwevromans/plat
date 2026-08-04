@@ -53,3 +53,8 @@ Mark gaf opdracht om fases 2–5 zelfstandig door te bouwen ("go for it"), met d
 - **B3.8** (uit eindreview fase 3) Als het vertaalveld door de AI-knop is gevuld, gaat het "leermateriaal"-vinkje automatisch uit (beheerder kan bewust weer aanzetten). Motivering: voorkomt AI-op-AI-feedbackloop in het few-shot-corpus.
 - **B4.5** Geen e-mailnotificatie "dialect goedgekeurd" in deze sprint (vergt nieuw notificatietype); aanvrager ziet de status in-app bij zijn aanvragen. Vervolgpunt.
 - **B5.3** Bundle-id placeholder `nl.vroompies.plat` (naar Ko-fi-naam vroompies; Plat! heeft nog geen eigen domein). LET OP: vóór de eerste store-submission nog wijzigbaar, daarna definitief — expliciet ter beslissing aan Mark voorgelegd in de eindpresentatie.
+
+## Design-sprint 2026-08-04
+
+- **B7.1** (Mark akkoord) Twee additieve queries toegestaan voor het design: letterfilter-prefixquery + woordenaantal-count op home. Bestaande queries onaangeraakt.
+- **B7.2** (Mark akkoord) Design-elementen zonder datamodel weggelaten (IPA, tags, woord-v/d-dag, beantwoord-door, zekerheid-%, concept-opslaan, woordenboek-toggle); audio-knop wél als "binnenkort"-placeholder; AI-kader toont model+kosten.
