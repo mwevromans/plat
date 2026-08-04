@@ -16,8 +16,9 @@ const ZONDER_DIALECT = new Set(['/', '/inloggen', '/mijn-aanvragen', '/dialect-a
 export default function Layout() {
   const { user, uitloggen, isPlatformAdmin } = useAuth()
   const { pathname } = useLocation()
+  const genormaliseerdPad = pathname.toLowerCase().replace(/\/+$/, '') || '/'
 
-  if (!ZONDER_DIALECT.has(pathname)) {
+  if (!ZONDER_DIALECT.has(genormaliseerdPad)) {
     return <Outlet />
   }
 

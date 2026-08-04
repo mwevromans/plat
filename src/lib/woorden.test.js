@@ -39,37 +39,47 @@ describe('getWoordenMetLetter', () => {
   })
 })
 
+/** Bouwt een chain voor de head:true count-query: eerste .eq() (dialect_id) blijft
+ *  chainable, tweede .eq() (status) lost op naar het resultaat — zoals de echte
+ *  supabase-builder pas "thenable" wordt na de laatste schakel. */
+function maakCountChain(result) {
+  let aantalEqCalls = 0
+  const chain = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockImplementation(() => {
+      aantalEqCalls += 1
+      return aantalEqCalls < 2 ? chain : Promise.resolve(result)
+    }),
+  }
+  return chain
+}
+
 describe('getWoordAantallen', () => {
   beforeEach(() => {
     fromMock.mockReset()
   })
 
-  it('telt actieve woorden per dialect_id', async () => {
-    const chain = {
-      select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockResolvedValue({
-        data: [{ dialect_id: 'd1' }, { dialect_id: 'd1' }, { dialect_id: 'd2' }],
-        error: null,
-      }),
-    }
-    fromMock.mockReturnValueOnce(chain)
+  it('telt actieve woorden per dialect via een losse count-query per dialect', async () => {
+    const chainD1 = maakCountChain({ count: 2, error: null })
+    const chainD2 = maakCountChain({ count: 1, error: null })
+    fromMock.mockReturnValueOnce(chainD1).mockReturnValueOnce(chainD2)
 
-    const { data, error } = await getWoordAantallen()
+    const { data, error } = await getWoordAantallen(['d1', 'd2'])
 
     expect(fromMock).toHaveBeenCalledWith('words')
-    expect(chain.eq).toHaveBeenCalledWith('status', 'active')
+    expect(chainD1.select).toHaveBeenCalledWith('id', { count: 'exact', head: true })
+    expect(chainD1.eq).toHaveBeenCalledWith('dialect_id', 'd1')
+    expect(chainD1.eq).toHaveBeenCalledWith('status', 'active')
+    expect(chainD2.eq).toHaveBeenCalledWith('dialect_id', 'd2')
     expect(data).toEqual({ d1: 2, d2: 1 })
     expect(error).toBeNull()
   })
 
-  it('geeft de fout terug zonder te tellen als de query mislukt', async () => {
-    const chain = {
-      select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockResolvedValue({ data: null, error: { message: 'kapot' } }),
-    }
-    fromMock.mockReturnValueOnce(chain)
+  it('geeft de fout terug zonder te tellen als een van de queries mislukt', async () => {
+    const chainD1 = maakCountChain({ count: null, error: { message: 'kapot' } })
+    fromMock.mockReturnValueOnce(chainD1)
 
-    const { data, error } = await getWoordAantallen()
+    const { data, error } = await getWoordAantallen(['d1'])
 
     expect(data).toBeNull()
     expect(error).toEqual({ message: 'kapot' })

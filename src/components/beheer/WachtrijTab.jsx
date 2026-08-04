@@ -216,7 +216,7 @@ export default function WachtrijTab({ dialectId, onAantalChange }) {
             onChange={(e) => zetConcept(geselecteerd.id, { tekst: e.target.value })}
             placeholder="Vertaling"
             rows={3}
-            className="w-full rounded-veld border-[1.5px] border-maasgroen bg-white p-5 font-display text-[34px] leading-tight text-inkt outline-none"
+            className="w-full rounded-veld border-[1.5px] border-maasgroen bg-white p-5 font-display text-[34px] leading-tight text-inkt"
           />
           {dialect.ai_enabled && (
             <Knop

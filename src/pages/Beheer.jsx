@@ -47,6 +47,7 @@ export default function Beheer() {
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
+              aria-current={tab === t.key ? 'true' : undefined}
               className={`flex min-h-11 flex-none items-center gap-2 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap ${
                 tab === t.key ? 'bg-maasgroen text-perkament' : 'bg-zand text-inkt-mild'
               }`}
@@ -75,6 +76,7 @@ export default function Beheer() {
                 key={t.key}
                 type="button"
                 onClick={() => setTab(t.key)}
+                aria-current={tab === t.key ? 'true' : undefined}
                 className={`flex min-h-12 items-center justify-between rounded-xl px-4 text-[16px] font-semibold ${
                   tab === t.key ? 'bg-white/15' : 'text-maasgroen-mist hover:bg-white/10'
                 }`}

@@ -25,18 +25,25 @@ export const getWoordenMetLetter = (dialectId, letter, pagina = 0) =>
     .range(pagina * PAGINA_GROOTTE, (pagina + 1) * PAGINA_GROOTTE - 1)
 
 /**
- * Aantal actieve woorden per dialect, voor de home-kaarten. Eén query (dialect_id van
- * alle actieve woorden) i.p.v. een aparte count-query per dialect — bij een groeiend
- * aantal dialecten blijft dit één round-trip; RLS laat alleen actieve woorden zien.
+ * Aantal actieve woorden per dialect, voor de home-kaarten. Eén losse
+ * count-query (head: true, geen rijen) per dialect i.p.v. alle rijen ophalen
+ * en zelf tellen — dat laatste liep tegen PostgREST's standaardcap van 1000
+ * rijen aan (stille ondertelling + onnodige bandbreedte).
+ * @param {string[]} dialectIds
  * @returns {Promise<{ data: Record<string, number> | null, error: object | null }>}
  */
-export async function getWoordAantallen() {
-  const { data, error } = await supabase.from('words').select('dialect_id').eq('status', 'active')
-  if (error) return { data: null, error }
+export async function getWoordAantallen(dialectIds) {
+  const resultaten = await Promise.all(
+    dialectIds.map((id) =>
+      supabase.from('words').select('id', { count: 'exact', head: true }).eq('dialect_id', id).eq('status', 'active')
+    )
+  )
+  const fout = resultaten.find((r) => r.error)
+  if (fout) return { data: null, error: fout.error }
   const aantallen = {}
-  for (const { dialect_id } of data ?? []) {
-    aantallen[dialect_id] = (aantallen[dialect_id] ?? 0) + 1
-  }
+  dialectIds.forEach((id, i) => {
+    aantallen[id] = resultaten[i].count ?? 0
+  })
   return { data: aantallen, error: null }
 }
 

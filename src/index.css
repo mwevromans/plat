@@ -10,7 +10,9 @@
 @import '@fontsource/petrona/700.css';
 @import '@fontsource/petrona/700-italic.css';
 @import '@fontsource/instrument-sans/400.css';
+@import '@fontsource/instrument-sans/400-italic.css';
 @import '@fontsource/instrument-sans/500.css';
+@import '@fontsource/instrument-sans/500-italic.css';
 @import '@fontsource/instrument-sans/600.css';
 
 /* Plat! design tokens — Tailwind CSS v4 */

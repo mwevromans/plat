@@ -13,9 +13,12 @@ export default function Home() {
   const [aantallen, setAantallen] = useState({})
 
   useEffect(() => {
-    Promise.all([getActieveDialecten(), getWoordAantallen()]).then(([dialectenRes, aantallenRes]) => {
-      setDialecten(dialectenRes.data ?? [])
-      setAantallen(aantallenRes.data ?? {})
+    getActieveDialecten().then(({ data }) => {
+      const gevonden = data ?? []
+      setDialecten(gevonden)
+      getWoordAantallen(gevonden.map((d) => d.id)).then(({ data: aantallenData }) => {
+        setAantallen(aantallenData ?? {})
+      })
     })
   }, [])
 

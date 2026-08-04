@@ -77,7 +77,7 @@ export default function Woordenboek() {
             if (volgende.trim()) setLetter(null)
           }}
           placeholder="Zoek een woord…"
-          className="w-full border-none bg-transparent text-lg text-inkt outline-none placeholder:text-steen"
+          className="w-full border-none bg-transparent text-lg text-inkt placeholder:text-steen"
         />
       </div>
 
@@ -85,6 +85,7 @@ export default function Woordenboek() {
         <button
           type="button"
           onClick={() => kiesLetter(null)}
+          aria-pressed={!letter}
           className={`flex min-h-11 min-w-11 flex-none items-center justify-center rounded-xl border-[1.5px] px-3 text-base font-semibold ${
             !letter ? 'border-maasgroen bg-maasgroen text-perkament' : 'border-veld-rand bg-white text-inkt-mild hover:border-klei'
           }`}
@@ -96,6 +97,7 @@ export default function Woordenboek() {
             key={l}
             type="button"
             onClick={() => kiesLetter(l)}
+            aria-pressed={letter === l}
             className={`flex min-h-11 min-w-11 flex-none items-center justify-center rounded-xl border-[1.5px] text-base font-semibold ${
               letter === l ? 'border-maasgroen bg-maasgroen text-perkament' : 'border-veld-rand bg-white text-inkt-mild hover:border-klei'
             }`}
