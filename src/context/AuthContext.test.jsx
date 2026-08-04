@@ -27,6 +27,7 @@ vi.mock('../lib/rechten', () => ({
 }))
 
 import { supabase } from '../lib/supabase'
+import { getBeheerrechten } from '../lib/rechten'
 
 function Probe() {
   const { isBeheerderVan } = useAuth()
@@ -69,6 +70,63 @@ describe('AuthProvider - stale-rechten-guard bij uitloggen', () => {
     })
 
     expect(screen.getByText('geen-beheerder')).toBeTruthy()
+  })
+})
+
+describe('AuthProvider - rechten-refresh bij focus', () => {
+  let nu
+
+  beforeEach(() => {
+    for (const key of Object.keys(resolvers)) delete resolvers[key]
+    getBeheerrechten.mockClear()
+    nu = 1_000_000
+    vi.spyOn(Date, 'now').mockImplementation(() => nu)
+    supabase.auth.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'user-a' } } },
+    })
+  })
+
+  afterEach(() => {
+    Date.now.mockRestore()
+    cleanup()
+  })
+
+  it('haalt de rechten opnieuw op bij venster-focus, zodat een verse beheerder de Beheer-tab zonder herladen ziet', async () => {
+    render(<AuthProvider><Probe /></AuthProvider>)
+
+    await waitFor(() => expect(resolvers['user-a']).toBeTruthy())
+    await act(async () => {
+      resolvers['user-a']({ beheerderVan: [], isPlatformAdmin: false })
+    })
+    expect(screen.getByText('geen-beheerder')).toBeTruthy()
+
+    // ruim na de throttle-periode krijgt het venster weer focus
+    nu += 61_000
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+    })
+
+    await waitFor(() => expect(getBeheerrechten).toHaveBeenCalledTimes(2))
+    await act(async () => {
+      resolvers['user-a']({ beheerderVan: ['dialect-a'], isPlatformAdmin: false })
+    })
+    expect(screen.getByText('beheerder')).toBeTruthy()
+  })
+
+  it('refresht niet vaker dan eens per minuut', async () => {
+    render(<AuthProvider><Probe /></AuthProvider>)
+
+    await waitFor(() => expect(resolvers['user-a']).toBeTruthy())
+    await act(async () => {
+      resolvers['user-a']({ beheerderVan: [], isPlatformAdmin: false })
+    })
+
+    nu += 30_000 // binnen de throttle-periode
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+    })
+
+    expect(getBeheerrechten).toHaveBeenCalledTimes(1)
   })
 })
 

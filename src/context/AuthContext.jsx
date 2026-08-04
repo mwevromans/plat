@@ -11,6 +11,7 @@ export function AuthProvider({ children }) {
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false)
   const [rechtenLaden, setRechtenLaden] = useState(true)
   const huidigeGebruikerId = useRef(null)
+  const laatsteRechtenLaad = useRef(0)
 
   useEffect(() => {
     let actief = true
@@ -26,6 +27,7 @@ export function AuthProvider({ children }) {
         return
       }
       setRechtenLaden(true)
+      laatsteRechtenLaad.current = Date.now()
       getBeheerrechten(gebruikerId).then((rechten) => {
         if (!actief || huidigeGebruikerId.current !== gebruikerId) return
         setBeheerderVan(rechten.beheerderVan)
@@ -33,6 +35,23 @@ export function AuthProvider({ children }) {
         setRechtenLaden(false)
       })
     }
+
+    // Stille refresh bij terugkeer naar het venster (max 1×/minuut), zodat een
+    // net-benoemde beheerder de Beheer-tab zonder herladen ziet. Bewust zonder
+    // rechtenLaden-flikkering: bestaande rechten blijven staan tot de verse binnen zijn.
+    function verversRechten() {
+      const gebruikerId = huidigeGebruikerId.current
+      if (!gebruikerId || document.visibilityState === 'hidden') return
+      if (Date.now() - laatsteRechtenLaad.current < 60_000) return
+      laatsteRechtenLaad.current = Date.now()
+      getBeheerrechten(gebruikerId).then((rechten) => {
+        if (!actief || huidigeGebruikerId.current !== gebruikerId) return
+        setBeheerderVan(rechten.beheerderVan)
+        setIsPlatformAdmin(rechten.isPlatformAdmin)
+      })
+    }
+    window.addEventListener('focus', verversRechten)
+    document.addEventListener('visibilitychange', verversRechten)
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!actief) return
@@ -53,6 +72,8 @@ export function AuthProvider({ children }) {
     return () => {
       actief = false
       subscription.unsubscribe()
+      window.removeEventListener('focus', verversRechten)
+      document.removeEventListener('visibilitychange', verversRechten)
     }
   }, [])
 
