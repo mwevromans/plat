@@ -5,11 +5,15 @@
  * 44×44px (touch target); de zichtbare pil daarbinnen blijft 44×26px zoals
  * in het ontwerp, en kleurt maasgroen zodra hij aan staat.
  *
- * @param {{ checked: boolean, onChange: (volgende: boolean) => void, label?: string, className?: string }} props
+ * @param {{ checked: boolean, onChange: (volgende: boolean) => void, label?: string, id?: string, className?: string }} props
+ *   `id` is optioneel — geef 'm mee om een `<label htmlFor>` te koppelen (bijv. om een
+ *   hele rij tekst klikbaar te maken zonder een tweede tabstop toe te voegen: een
+ *   label-klik activeert het gekoppelde `<button>` zonder zelf focusbaar te zijn).
  */
-export default function Toggle({ checked, onChange, label, className = '' }) {
+export default function Toggle({ checked, onChange, label, id, className = '' }) {
   return (
     <button
+      id={id}
       type="button"
       role="switch"
       aria-checked={checked}

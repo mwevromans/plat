@@ -97,8 +97,11 @@ export default function Vertalen() {
         />
       </div>
       <div className="flex items-center gap-3.5 rounded-2xl bg-zand px-4 py-3.5">
-        <Toggle checked={isPublic} onChange={setIsPublic} label={PUBLIEK_LABEL} />
-        <span className="text-base text-inkt-zacht">{PUBLIEK_LABEL}</span>
+        <Toggle id="isPublicToggle" checked={isPublic} onChange={setIsPublic} label={PUBLIEK_LABEL} />
+        {/* label[for] activeert de gekoppelde button zonder een eigen tabstop toe te voegen. */}
+        <label htmlFor="isPublicToggle" className="cursor-pointer text-base text-inkt-zacht">
+          {PUBLIEK_LABEL}
+        </label>
       </div>
       <Knop type="submit" groot disabled={status === 'bezig'}>
         {status === 'bezig' ? 'Versturen…' : 'Versturen'}

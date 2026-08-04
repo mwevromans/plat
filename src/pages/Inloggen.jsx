@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { normaliseerEmail } from '../lib/email'
 import { authRedirect } from '../lib/native'
@@ -11,10 +11,18 @@ const RESEND_SECONDEN = 30
 export default function Inloggen() {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState('idle') // 'idle' | 'bezig' | 'verstuurd' | 'fout'
+  const [resendStatus, setResendStatus] = useState('idle') // 'idle' | 'bezig' | 'fout'
   const [secondenOver, setSecondenOver] = useState(RESEND_SECONDEN)
+  // Generatie-guard: hoogt op bij "Ander e-mailadres" zodat een intussen nog lopende
+  // stuurLink/opnieuwSturen-call (die al onderweg was) zijn late resultaat negeert
+  // i.p.v. de UI terug te flippen naar 'verstuurd'. Zelfde geest als de
+  // `actief`-guards elders in deze codebase, maar dan zonder unmount (dit is
+  // dezelfde componentinstantie die van scherm wisselt).
+  const generatieRef = useRef(0)
 
   // Telt af zodra er een link verstuurd is; blijft actief tot 0 (geen reset hier
-  // nodig, dat gebeurt synchroon in stuurLink zelf bij elke (nieuwe) verzending).
+  // nodig, dat gebeurt synchroon in de verstuur-functies zelf bij elke (nieuwe)
+  // verzending).
   useEffect(() => {
     if (status !== 'verstuurd') return
     const interval = setInterval(() => {
@@ -23,19 +31,40 @@ export default function Inloggen() {
     return () => clearInterval(interval)
   }, [status])
 
-  async function stuurLink() {
-    const { error } = await supabase.auth.signInWithOtp({
+  function verstuurMagicLink() {
+    return supabase.auth.signInWithOtp({
       email: normaliseerEmail(email),
       options: { emailRedirectTo: authRedirect() },
     })
-    if (!error) setSecondenOver(RESEND_SECONDEN)
-    setStatus(error ? 'fout' : 'verstuurd')
+  }
+
+  function anderEmailadres() {
+    generatieRef.current += 1
+    setStatus('idle')
+    setResendStatus('idle')
   }
 
   async function verstuurLink(e) {
     e.preventDefault()
     setStatus('bezig')
-    await stuurLink()
+    const generatie = generatieRef.current
+    const { error } = await verstuurMagicLink()
+    if (generatieRef.current !== generatie) return
+    if (!error) setSecondenOver(RESEND_SECONDEN)
+    setStatus(error ? 'fout' : 'verstuurd')
+  }
+
+  async function opnieuwSturen() {
+    const generatie = generatieRef.current
+    setResendStatus('bezig')
+    const { error } = await verstuurMagicLink()
+    if (generatieRef.current !== generatie) return
+    if (error) {
+      setResendStatus('fout')
+      return
+    }
+    setResendStatus('idle')
+    setSecondenOver(RESEND_SECONDEN)
   }
 
   if (status === 'verstuurd') {
@@ -53,7 +82,7 @@ export default function Inloggen() {
           We stuurden een link naar <strong className="text-inkt">{normaliseerEmail(email)}</strong>. Klik erop en je
           bent binnen.
         </p>
-        <Knop type="button" variant="secundair" onClick={() => setStatus('idle')} className="mt-1.5">
+        <Knop type="button" variant="secundair" onClick={anderEmailadres} className="mt-1.5">
           Ander e-mailadres
         </Knop>
         <p className="mt-0.5 text-[15px] text-steen">
@@ -62,12 +91,20 @@ export default function Inloggen() {
           ) : (
             <>
               Niks gekregen?{' '}
-              <button type="button" onClick={stuurLink} className="font-semibold text-maasgroen underline hover:text-klei-tekst">
-                Opnieuw sturen
+              <button
+                type="button"
+                onClick={opnieuwSturen}
+                disabled={resendStatus === 'bezig'}
+                className="inline-flex min-h-11 items-center px-1 font-semibold text-maasgroen underline hover:text-klei-tekst disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {resendStatus === 'bezig' ? 'Bezig…' : 'Opnieuw sturen'}
               </button>
             </>
           )}
         </p>
+        {resendStatus === 'fout' && (
+          <p className="text-[15px] text-afgewezen-tekst">Opnieuw sturen mislukt, probeer het later nog eens.</p>
+        )}
       </div>
     )
   }
