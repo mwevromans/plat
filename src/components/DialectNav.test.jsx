@@ -20,25 +20,34 @@ describe('DialectNav', () => {
     cleanup()
   })
 
-  it('toont de gewone tabs, maar geen Beheer-tab zonder beheerrechten', () => {
-    useAuthMock.mockReturnValue({ isBeheerderVan: () => false })
+  it('toont de gewone tabs (mobiele tabbar én desktoprij), maar geen Beheer-tab zonder beheerrechten', () => {
+    useAuthMock.mockReturnValue({ isBeheerderVan: () => false, isPlatformAdmin: false })
     render(<MemoryRouter><DialectNav /></MemoryRouter>)
 
-    expect(screen.getByText('Woordenboek')).toBeTruthy()
+    // Woordenboek staat zowel in de mobiele tabbar als in de desktop-navigatierij.
+    expect(screen.getAllByText('Woordenboek')).toHaveLength(2)
     expect(screen.queryByText('Beheer')).toBeNull()
   })
 
-  it('toont de Beheer-tab als dit dialect in beheerderVan zit', () => {
-    useAuthMock.mockReturnValue({ isBeheerderVan: (dialectId) => dialectId === 'd1' })
+  it('toont de Beheer-tab als dit dialect in beheerderVan zit, uitsluitend op desktop', () => {
+    useAuthMock.mockReturnValue({ isBeheerderVan: (dialectId) => dialectId === 'd1', isPlatformAdmin: false })
     render(<MemoryRouter><DialectNav /></MemoryRouter>)
 
-    expect(screen.getByText('Beheer')).toBeTruthy()
+    expect(screen.getAllByText('Beheer')).toHaveLength(1)
   })
 
-  it('toont de Beheer-tab voor een platform-admin', () => {
-    useAuthMock.mockReturnValue({ isBeheerderVan: () => true })
+  it('toont de Beheer-tab voor een platform-admin, uitsluitend op desktop', () => {
+    useAuthMock.mockReturnValue({ isBeheerderVan: () => true, isPlatformAdmin: true })
     render(<MemoryRouter><DialectNav /></MemoryRouter>)
 
-    expect(screen.getByText('Beheer')).toBeTruthy()
+    expect(screen.getAllByText('Beheer')).toHaveLength(1)
+  })
+
+  it('heeft in de mobiele tabbar een Mijn-tab die naar /mijn-aanvragen linkt, buiten de dialect-route', () => {
+    useAuthMock.mockReturnValue({ isBeheerderVan: () => false, isPlatformAdmin: false })
+    render(<MemoryRouter><DialectNav /></MemoryRouter>)
+
+    const mijnTab = screen.getByRole('link', { name: 'Mijn' })
+    expect(mijnTab.getAttribute('href')).toBe('/mijn-aanvragen')
   })
 })

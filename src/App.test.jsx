@@ -25,6 +25,8 @@ describe('App', () => {
         <App />
       </MemoryRouter>
     )
-    expect(await screen.findByText('Plat!', { selector: 'a' })).toBeTruthy()
+    // Woordmerk splitst "Plat" en "!" over twee elementen; de accessible-name-
+    // berekening voegt daar een spatie tussen ("Plat !"), vandaar de regex.
+    expect(await screen.findByRole('link', { name: /^Plat\s*!$/ })).toBeTruthy()
   })
 })

@@ -15,7 +15,9 @@ vi.mock('../lib/dialecten', () => ({
 
 function DialectProbe() {
   const { dialect } = useDialect()
-  return <p>{dialect.name}</p>
+  // data-testid: de dialectnaam staat inmiddels ook in de header-chip, dus
+  // zoeken op tekst alleen zou dubbel matchen.
+  return <p data-testid="dialect-probe">{dialect.name}</p>
 }
 
 function NaarVenlo() {
@@ -25,7 +27,7 @@ function NaarVenlo() {
 
 function renderApp(initialEntry) {
   return render(
-    <AuthContext.Provider value={{ isBeheerderVan: () => false }}>
+    <AuthContext.Provider value={{ isBeheerderVan: () => false, user: null, uitloggen: vi.fn(), isPlatformAdmin: false }}>
       <MemoryRouter initialEntries={[initialEntry]}>
         <NaarVenlo />
         <Routes>
@@ -56,7 +58,7 @@ describe('DialectProvider - stale-response-guard', () => {
       resolvers.kessels({ data: { id: '1', slug: 'kessels', name: 'Kessels' } })
     })
 
-    expect(await screen.findByText('Kessels')).toBeTruthy()
+    expect(await screen.findByTestId('dialect-probe')).toHaveProperty('textContent', 'Kessels')
   })
 
   it('negeert een laat binnenkomende reactie van een verlaten slug', async () => {
@@ -74,15 +76,14 @@ describe('DialectProvider - stale-response-guard', () => {
       resolvers.venlo({ data: { id: '2', slug: 'venlo', name: 'Venloos' } })
     })
 
-    expect(await screen.findByText('Venloos')).toBeTruthy()
+    expect(await screen.findByTestId('dialect-probe')).toHaveProperty('textContent', 'Venloos')
 
     // De trage kessels-response komt nu pas binnen: moet genegeerd worden.
     await act(async () => {
       resolvers.kessels({ data: { id: '1', slug: 'kessels', name: 'Kessels' } })
     })
 
-    expect(screen.getByText('Venloos')).toBeTruthy()
-    expect(screen.queryByText('Kessels')).toBeNull()
+    expect(screen.getByTestId('dialect-probe')).toHaveProperty('textContent', 'Venloos')
     expect(screen.queryByText('Laden…')).toBeNull()
   })
 })
