@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useDialect } from '../context/useDialect'
 import { getPubliekeVertalingen } from '../lib/aanvragen'
 import { PAGINA_GROOTTE } from '../lib/woorden'
+import MaasLijn from '../components/ui/MaasLijn'
+import Knop from '../components/ui/Knop'
 import Laden from '../components/Laden'
 
 export default function Vertalingen() {
@@ -29,56 +30,49 @@ export default function Vertalingen() {
   const laatstePagina = Math.max(0, Math.ceil(totaal / PAGINA_GROOTTE) - 1)
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold">{dialect.name} vertalingen</h1>
+    <div className="flex flex-col gap-4">
+      <h1 className="font-display text-display-l font-semibold tracking-tight">Vertalingen</h1>
+      <p className="text-[16px] text-inkt-mild">Alles wat de kenners al vertaalden — voor iedereen zichtbaar.</p>
       {!vertalingen ? (
         <Laden />
       ) : vertalingen.length === 0 ? (
-        <div className="mt-4">
-          <p className="text-gray-500">Nog geen vertalingen.</p>
-          <Link to={`/${dialect.slug}/vertalen`} className="mt-2 text-blue-600 hover:underline">
-            Zelf iets laten vertalen →
-          </Link>
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-inkt-mild">Nog geen vertalingen.</p>
+          <Knop as="Link" to={`/${dialect.slug}/vertalen`} variant="secundair">
+            Zelf iets laten vertalen
+          </Knop>
         </div>
       ) : (
         <>
-          <ul className="mt-4 divide-y">
+          <ul className="flex flex-col gap-3">
             {vertalingen.map((v) => (
-              <li key={v.id} className="p-4">
-                <div className="flex flex-col gap-2">
-                  <div className="font-semibold text-gray-800">{v.source_text}</div>
-                  <div className="text-gray-600">{v.translated_text}</div>
-                  <div className="text-sm text-gray-400">
-                    {new Date(v.translated_at).toLocaleDateString('nl-NL')}
-                  </div>
-                </div>
+              <li
+                key={v.id}
+                className="flex flex-col gap-2 rounded-kaart border border-zand-rand bg-white p-[18px] shadow-sm"
+              >
+                <p className="text-[15px] leading-snug text-inkt-mild">&ldquo;{v.source_text}&rdquo;</p>
+                <MaasLijn className="h-2 w-[70px] text-klei" />
+                <p className="font-display text-[22px] text-maasgroen">{v.translated_text}</p>
+                <p className="text-[13px] text-steen">
+                  {new Date(v.translated_at).toLocaleDateString('nl-NL')}
+                </p>
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex items-center justify-between">
-            <button
-              disabled={pagina === 0}
-              onClick={() => setPagina(pagina - 1)}
-              className="rounded border px-3 py-1 disabled:opacity-40"
-            >
+          <div className="flex items-center justify-between">
+            <Knop variant="secundair" disabled={pagina === 0} onClick={() => setPagina(pagina - 1)}>
               Vorige
-            </button>
-            <span className="text-sm text-gray-500">
+            </Knop>
+            <span className="text-sm text-steen">
               Pagina {pagina + 1} van {laatstePagina + 1}
             </span>
-            <button
-              disabled={pagina >= laatstePagina}
-              onClick={() => setPagina(pagina + 1)}
-              className="rounded border px-3 py-1 disabled:opacity-40"
-            >
+            <Knop variant="secundair" disabled={pagina >= laatstePagina} onClick={() => setPagina(pagina + 1)}>
               Volgende
-            </button>
+            </Knop>
           </div>
-          <div className="mt-6">
-            <Link to={`/${dialect.slug}/vertalen`} className="text-blue-600 hover:underline">
-              Zelf iets laten vertalen →
-            </Link>
-          </div>
+          <Knop as="Link" to={`/${dialect.slug}/vertalen`} variant="secundair" className="self-start">
+            Zelf iets laten vertalen
+          </Knop>
         </>
       )}
     </div>

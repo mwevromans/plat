@@ -1,39 +1,54 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getActieveDialecten } from '../lib/dialecten'
+import { getWoordAantallen } from '../lib/woorden'
+import MaasLijn from '../components/ui/MaasLijn'
 import Laden from '../components/Laden'
+
+/** #C8B79A (dashed-kaart rand) staat niet in de design-tokens — arbitrary value. */
+const AANVRAAG_RAND = 'border-[#C8B79A]'
 
 export default function Home() {
   const [dialecten, setDialecten] = useState(null)
+  const [aantallen, setAantallen] = useState({})
 
   useEffect(() => {
-    getActieveDialecten().then(({ data }) => setDialecten(data ?? []))
+    Promise.all([getActieveDialecten(), getWoordAantallen()]).then(([dialectenRes, aantallenRes]) => {
+      setDialecten(dialectenRes.data ?? [])
+      setAantallen(aantallenRes.data ?? {})
+    })
   }, [])
 
   if (!dialecten) return <Laden />
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold">Plat!</h1>
-      <p className="mt-2">Woordenboek en vertalingen voor jouw dialect.</p>
-      <div className="mt-4 rounded bg-blue-50 p-3 text-sm text-gray-700">
-        <p>Zoek dialectwoorden op in het woordenboek. Dien zinnen in voor vertaling door de beheerder van het dialect, bekijk de vertaalgeschiedenis, en stuur zelf woorden in voor het woordenboek.</p>
-      </div>
-      <ul className="mt-4 space-y-2">
-        {dialecten.map((d) => (
-          <li key={d.id}>
-            <Link
-              to={`/${d.slug}/woordenboek`}
-              className="block rounded border p-3 hover:bg-gray-50"
-            >
-              <span className="font-semibold">{d.name}</span>
-              {d.region && <span className="ml-2 text-sm text-gray-500">{d.region}</span>}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Link to="/dialect-aanvragen" className="mt-4 inline-block underline">
-        Staat jouw dialect er niet bij? Vraag het aan →
+    <div className="flex flex-col gap-4">
+      <h1 className="font-display text-display-l font-semibold tracking-tight">Kies je dialect</h1>
+      <p className="text-[17px] text-inkt-mild">Elk dialect is een eigen editie, met eigen kenners.</p>
+      {dialecten.map((d) => (
+        <Link
+          key={d.id}
+          to={`/${d.slug}/woordenboek`}
+          className="flex flex-col gap-1.5 rounded-kaart bg-maasgroen p-6 text-perkament"
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="font-display text-woord font-semibold">{d.name}</span>
+            <span className="whitespace-nowrap text-[13px] font-semibold text-maasgroen-mist">
+              {aantallen[d.id] ?? 0} woorden
+            </span>
+          </div>
+          {d.region && <div className="text-[15px] text-maasgroen-mist">{d.region}</div>}
+          <MaasLijn className="mt-1 h-2.5 w-24 text-klei-licht" />
+        </Link>
+      ))}
+      <Link
+        to="/dialect-aanvragen"
+        className={`flex flex-col gap-1.5 rounded-kaart border-[1.5px] border-dashed p-6 hover:border-klei ${AANVRAAG_RAND}`}
+      >
+        <span className="font-display text-xl font-semibold text-klei-tekst">Staat jouw dialect er niet bij?</span>
+        <span className="text-[15px] text-inkt-mild">
+          Vraag het aan — bij goedkeuring word jij de eerste beheerder.
+        </span>
       </Link>
     </div>
   )
