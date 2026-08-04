@@ -24,19 +24,43 @@ describe('statusLabel', () => {
 })
 
 describe('statusKleur', () => {
-  it('geeft amber-klassen voor pending', () => {
-    expect(statusKleur('pending')).toMatch(/amber/)
+  it('geeft klei-kleuren voor pending', () => {
+    expect(statusKleur('pending')).toEqual({ bg: 'bg-klei-zacht', tekst: 'text-[#8A5218]', dot: 'bg-klei' })
   })
 
-  it('geeft emerald-klassen voor translated', () => {
-    expect(statusKleur('translated')).toMatch(/emerald/)
+  it('geeft maasgroen-kleuren voor translated', () => {
+    expect(statusKleur('translated')).toEqual({
+      bg: 'bg-maasgroen-zacht',
+      tekst: 'text-maasgroen-donker',
+      dot: 'bg-maasgroen',
+    })
   })
 
-  it('geeft rode klassen voor rejected', () => {
-    expect(statusKleur('rejected')).toMatch(/red/)
+  it('geeft maasgroen-kleuren voor approved', () => {
+    expect(statusKleur('approved')).toEqual({
+      bg: 'bg-maasgroen-zacht',
+      tekst: 'text-maasgroen-donker',
+      dot: 'bg-maasgroen',
+    })
   })
 
-  it('geeft emerald-klassen voor approved', () => {
-    expect(statusKleur('approved')).toMatch(/emerald/)
+  it('geeft afgewezen-kleuren voor rejected', () => {
+    expect(statusKleur('rejected')).toEqual({
+      bg: 'bg-afgewezen-zacht',
+      tekst: 'text-afgewezen-tekst',
+      dot: 'bg-afgewezen',
+    })
+  })
+
+  it('geeft concept-kleuren voor ai-concept (alleen beheer-UI)', () => {
+    expect(statusKleur('ai-concept')).toEqual({
+      bg: 'bg-concept-zacht',
+      tekst: 'text-concept-tekst',
+      dot: 'bg-concept',
+    })
+  })
+
+  it('valt terug op neutrale kleuren bij een onbekende status', () => {
+    expect(statusKleur('wat-dan-ook')).toEqual({ bg: 'bg-zand', tekst: 'text-inkt-mild', dot: 'bg-steen' })
   })
 })
