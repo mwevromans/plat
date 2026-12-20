@@ -14,7 +14,7 @@
 | App-naam | `Plat!` |
 | Web-output (`webDir`) | `dist` |
 | Custom URL-scheme | `nl.vroompies.plat://login-callback` |
-| Capacitor | core/cli/android/ios `8.5.x`, `@capacitor/app` `8.1.x` |
+| Capacitor | core/cli/android/ios `8.7.x`, `@capacitor/app` `8.1.x` |
 
 De native projecten (`android/`, `ios/`) staan in de repo. Gegenereerde
 build-artefacten en de gekopieerde web-assets (`**/public`) zijn ge-`.gitignore`-d
