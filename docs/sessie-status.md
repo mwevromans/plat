@@ -1,4 +1,4 @@
-# Sessie-status — bijgewerkt 2026-08-06
+# Sessie-status — bijgewerkt 2026-12-20
 
 > Startpunt voor een volgende sessie: lees dit, dan `docs/backlog.md`.
 
@@ -12,6 +12,14 @@
   2. `AfwijsModal` vervangt `window.prompt` (wachtrij, inzendingen, platform).
   3. Beheerrechten verversen stil bij venster-focus (max 1×/min) — verse beheerder ziet de Beheer-tab zonder herladen.
   4. Compensatie-delete-fout in `keurDialectAanvraagGoed` wordt gerapporteerd met dialect-id.
+
+## Onderhoud 2026-12-19/20 (geen functionele wijzigingen, versie blijft 0.7.0)
+
+- **Beveiligingsupdates live** (PR #1 en #2): vite, react-router, Capacitor 8.7.1 (ook in de iOS `Package.swift`), zod, vitest 4 en `@capacitor/assets` 4. `npm audit --omit=dev` is schoon.
+- **Nog open:** 4 moderate meldingen door `css-what`, via het ongebruikte PWA-deel van `@capacitor/assets`; upstream nog geen oplossing.
+- **CI** (PR #3): `.github/workflows/ci.yml` draait lint en tests bij elke PR en push naar `main`. De check is bewust niet verplicht gesteld.
+- **Dependabot:** meldingen en automatische beveiligings-PR's staan aan. Na een Capacitor-update: `npx cap sync` draaien en `Package.swift` meecommitten.
+- **Nog te doen:** inloggen en een vertaling aanvragen in de browser natesten; de Capacitor-patch bereikt de apps pas met een nieuwe native build (Android/iOS-build met 8.7.1 nog niet getest).
 
 ## Eerstvolgende acties
 
