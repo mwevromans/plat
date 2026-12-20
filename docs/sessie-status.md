@@ -16,7 +16,8 @@
 ## Onderhoud 2026-12-19/20 (geen functionele wijzigingen, versie blijft 0.7.0)
 
 - **Beveiligingsupdates live** (PR #1 en #2): vite, react-router, Capacitor 8.7.1 (ook in de iOS `Package.swift`), zod, vitest 4 en `@capacitor/assets` 4. `npm audit --omit=dev` is schoon.
-- **Nog open:** 4 moderate meldingen door `css-what`, via het ongebruikte PWA-deel van `@capacitor/assets`; upstream nog geen oplossing.
+- **`css-what` opgelost:** een override in `package.json` geeft `@capacitor/assets` een nieuwere `node-html-parser`. `npm audit` is volledig schoon. De override kan weg zodra `@capacitor/assets` dit zelf oplost.
+- **Capacitor 9** is uit, bewust nog niet gedaan: pas overstappen als er weer aan de app gewerkt wordt, want dat vraagt een testbuild op Android en iOS.
 - **CI** (PR #3): `.github/workflows/ci.yml` draait lint en tests bij elke PR en push naar `main`. De check is bewust niet verplicht gesteld.
 - **Dependabot:** meldingen en automatische beveiligings-PR's staan aan. Na een Capacitor-update: `npx cap sync` draaien en `Package.swift` meecommitten.
 - **Nog te doen:** inloggen en een vertaling aanvragen in de browser natesten; de Capacitor-patch bereikt de apps pas met een nieuwe native build (Android/iOS-build met 8.7.1 nog niet getest).
